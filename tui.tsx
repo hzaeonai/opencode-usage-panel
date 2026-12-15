@@ -1,4 +1,5 @@
 import { createSignal, onCleanup } from "solid-js"
+import { usePlugin } from "@opencode/plugin/tui"
 
 /**
  * OpenCode TUI usage panel.
@@ -426,27 +427,74 @@ export default {
     let inFlight = false
     let disposed = false
 
-    const theme = context.theme ?? {}
-    // Pick chart shades from the actual background luminance, not the theme mode flag,
-    // so custom/derived themes stay readable either way.
-    const background = theme.background?.base?.buffer
-    const luminance = background ? (0.2126 * background[0] + 0.7152 * background[1] + 0.0722 * background[2]) / 255 : 0.5
-    const mode = luminance < 0.5 ? "300" : "400"
+    // The setup snapshot is only a fallback: theme tokens go stale when the user
+    // switches theme while the TUI is running, which left dark ink on a dark
+    // background. Every slot render re-reads the live theme instead.
+    const setupTheme = context.theme ?? {}
+    let theme: any = setupTheme
+    let luminance = 0.5
+    let mode = "400"
+    let CB_RAMP = ["#3674a5"]
+    let bgHex = "#f7f6f2"
+    let base: any
+    let muted: any
+    let faint: any
+    let border: any
+    let surface: any
+    let surfaceHex = bgHex
+    let faintHex = bgHex
+    let emptyBg = bgHex
+
     // One-hue ramp ordered by size: darkest (light theme) / lightest (dark theme) first.
     // Lightness carries the ranking, so the bar reads as one unit instead of four
     // coloured blocks, and it stays readable with any colour vision deficiency.
-    const CB_RAMP =
-      luminance < 0.5
-        ? ["#b3dcf2", "#8ac8e8", "#5fa9cf", "#3f88ad", "#2e6f92", "#245a77"]
-        : ["#0b4a75", "#1c6396", "#3f8dbb", "#69aad0", "#8fc2df", "#afd4e8"]
+    const LIGHT_RAMP = ["#3674a5", "#4c86b5", "#6498c3", "#7eaacf", "#99bcdb", "#b3cee7"]
+    const DARK_RAMP = ["#c9e2f7", "#adcfed", "#92bde2", "#77abd7", "#6198c6", "#4f86b3"]
     const palette = (index: number) => CB_RAMP[Math.min(index, CB_RAMP.length - 1)]
     const labelFor = (color: any) => mixHex(toHex(color) ?? surfaceHex, toHex(base) ?? surfaceHex, 0.72)
-    const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? theme.text?.base
-    const base = theme.text?.base
-    const muted = theme.text?.muted
-    const faint = theme.text?.faint
-    const border = theme.border?.base
-    const surface = theme.background?.raised?.base
+    const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? base
+
+    const luminanceOf = (hex: string) => {
+      const channel = (offset: number) => {
+        const value = parseInt(hex.slice(offset, offset + 2), 16) / 255
+        return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+      }
+      return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+    }
+    const contrastOf = (a: string, b: string) => {
+      const la = luminanceOf(a)
+      const lb = luminanceOf(b)
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05)
+    }
+    // Keep the theme's own ink when it is readable on the real background, and
+    // fall back to a fixed ink when a theme ships a low-contrast text token.
+    const ink = (token: any, fallback: string, min: number) => {
+      const hex = toHex(token)
+      return hex && contrastOf(hex, bgHex) >= min ? hex : fallback
+    }
+    const refreshTheme = () => {
+      let live = setupTheme
+      try {
+        live = (usePlugin() as any)?.theme ?? setupTheme
+      } catch {
+        live = setupTheme
+      }
+      theme = live ?? {}
+      bgHex = toHex(theme.background?.base) ?? bgHex
+      luminance = luminanceOf(bgHex)
+      const dark = luminance < 0.5
+      mode = dark ? "300" : "400"
+      CB_RAMP = dark ? DARK_RAMP : LIGHT_RAMP
+      base = ink(theme.text?.base, dark ? "#e4e6ee" : "#262629", 6.5)
+      muted = ink(theme.text?.muted, dark ? "#a7aec0" : "#54545c", 4)
+      faint = ink(theme.text?.faint, dark ? "#767d90" : "#85858c", 2.6)
+      border = ink(theme.border?.base, dark ? "#3a3e4f" : "#d8d8d8", 1.25)
+      surface = theme.background?.raised?.base
+      surfaceHex = bgHex
+      faintHex = toHex(faint) ?? surfaceHex
+      emptyBg = mixHex(surfaceHex, faintHex, dark ? 0.2 : 0.14)
+    }
+    refreshTheme()
 
     const health = (data: Snapshot) => {
       if (data.trigger && data.used >= data.trigger) return { label: "已过压缩线", fg: hue("red") }
@@ -503,10 +551,7 @@ export default {
     tick()
 
     // ---- treemap helpers: proportional tiles, reference-style ----
-    const surfaceHex = toHex(theme.background?.base) ?? (luminance < 0.5 ? "#141414" : "#f7f6f2")
-    const faintHex = toHex(faint) ?? surfaceHex
-    const tint = (color: any) => mixHex(surfaceHex, toHex(color) ?? surfaceHex, luminance < 0.5 ? 0.24 : 0.13)
-    const emptyBg = mixHex(surfaceHex, faintHex, luminance < 0.5 ? 0.2 : 0.14)
+    const tint = (color: any) => mixHex(surfaceHex, toHex(color) ?? surfaceHex, luminance < 0.5 ? 0.28 : 0.22)
 
     const paint = (
       grid: Array<Array<{ ch: string; fg: any; bg?: string }>>,
@@ -645,6 +690,7 @@ export default {
     const footer = context.ui.slot({
       append: "prompt.footer.status",
       render: () => {
+        refreshTheme()
         const data = snapshot()
         if (!data) return null
         const parts = [
@@ -668,6 +714,7 @@ export default {
     const sidebar = context.ui.slot({
       prepend: "sidebar.content",
       render: ({ sessionID }: { sessionID?: string }) => {
+        refreshTheme()
         const data = snapshot()
         if (!data || (sessionID && sessionID !== data.sessionID)) return null
         const status = health(data)
@@ -744,6 +791,7 @@ export default {
     const panelSlot = context.ui.slot({
       append: "session.panel",
       render: (panel: any) => {
+        refreshTheme()
         const data = snapshot()
         if (panel?.name !== "usage.detail" || !data) return null
         const width = Math.max(46, Math.min(94, (panel?.width ?? 60) - 4))
