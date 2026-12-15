@@ -437,7 +437,7 @@ export default {
     const CB_PALETTE =
       luminance < 0.5
         ? ["#56b4e9", "#e69f00", "#009e73", "#cc79a7", "#f0e442", "#d55e00", "#9e9e9e"]
-        : ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#996600", "#3f8fc4", "#8a8a8a"]
+        : ["#0072b2", "#c24e00", "#00795a", "#c0679f", "#8a5a00", "#3f8fc4", "#8a8a8a"]
     const palette = (index: number) => CB_PALETTE[index % CB_PALETTE.length]
     const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? theme.text?.base
     const base = theme.text?.base
@@ -701,19 +701,25 @@ export default {
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
             {tiles.length > 0 ? (
               <>
-                <box flexDirection="row">
-                  {tiles.map((tile, index) => {
-                    const before = tiles.slice(0, index).reduce((sum, item) => sum + item.value, 0)
-                    const after = before + tile.value
-                    const start = Math.round((before / total) * SIDEBAR_WIDTH)
-                    const end = index === tiles.length - 1 ? SIDEBAR_WIDTH : Math.round((after / total) * SIDEBAR_WIDTH)
-                    return (
-                      <text fg={tile.color} wrapMode="none">
-                        {"█".repeat(Math.max(0, end - start))}
-                      </text>
-                    )
-                  })}
-                </box>
+                {[0, 1].map(() => (
+                  <box flexDirection="row">
+                    {tiles.map((tile, index) => {
+                      const barWidth = SIDEBAR_WIDTH - (tiles.length - 1)
+                      const before = tiles.slice(0, index).reduce((sum, item) => sum + item.value, 0)
+                      const after = before + tile.value
+                      const start = Math.round((before / total) * barWidth)
+                      const end = index === tiles.length - 1 ? barWidth : Math.round((after / total) * barWidth)
+                      return (
+                        <>
+                          <text fg={tile.color} wrapMode="none">
+                            {"█".repeat(Math.max(1, end - start))}
+                          </text>
+                          {index < tiles.length - 1 ? <text fg={faint} wrapMode="none">{" "}</text> : null}
+                        </>
+                      )
+                    })}
+                  </box>
+                ))}
                 {tiles.map((tile) => (
                   <box flexDirection="row">
                     <text fg={tile.color} wrapMode="none">{"● "}</text>
