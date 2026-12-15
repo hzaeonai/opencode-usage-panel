@@ -432,13 +432,15 @@ export default {
     const background = theme.background?.base?.buffer
     const luminance = background ? (0.2126 * background[0] + 0.7152 * background[1] + 0.0722 * background[2]) / 255 : 0.5
     const mode = luminance < 0.5 ? "300" : "400"
-    // Okabe-Ito palette: readable with protanopia, deuteranopia and tritanopia.
-    // Highest-contrast entries come first for the current background.
-    const CB_PALETTE =
+    // One-hue ramp ordered by size: darkest (light theme) / lightest (dark theme) first.
+    // Lightness carries the ranking, so the bar reads as one unit instead of four
+    // coloured blocks, and it stays readable with any colour vision deficiency.
+    const CB_RAMP =
       luminance < 0.5
-        ? ["#56b4e9", "#e69f00", "#009e73", "#cc79a7", "#f0e442", "#d55e00", "#9e9e9e"]
-        : ["#0072b2", "#c24e00", "#00795a", "#c0679f", "#8a5a00", "#3f8fc4", "#8a8a8a"]
-    const palette = (index: number) => CB_PALETTE[index % CB_PALETTE.length]
+        ? ["#b3dcf2", "#8ac8e8", "#5fa9cf", "#3f88ad", "#2e6f92", "#245a77"]
+        : ["#0b4a75", "#1c6396", "#3f8dbb", "#69aad0", "#8fc2df", "#afd4e8"]
+    const palette = (index: number) => CB_RAMP[Math.min(index, CB_RAMP.length - 1)]
+    const labelFor = (color: any) => mixHex(toHex(color) ?? surfaceHex, toHex(base) ?? surfaceHex, 0.72)
     const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? theme.text?.base
     const base = theme.text?.base
     const muted = theme.text?.muted
@@ -561,7 +563,7 @@ export default {
         }
         const text = charWidth(item.label) <= w - 2 ? item.label : item.short && charWidth(item.short) <= w - 2 ? item.short : undefined
         if (w >= 4 && h >= 2 && text) {
-          paint(grid, rect.x + 1, rect.y, text, item.color, w - 2)
+          paint(grid, rect.x + 1, rect.y, text, labelFor(item.color), w - 2)
           if (h >= 3 && item.sub && charWidth(item.sub) <= w - 2) {
             paint(grid, rect.x + 1, rect.y + 1, item.sub, muted, w - 2)
           }
@@ -760,14 +762,14 @@ export default {
         // Treemap covers the whole window: buckets plus the unused remainder.
         const mapWidth = width
         const mapHeight = 13
-        const usedWidth = Math.max(24, Math.min(width - 22, Math.round((width - 1) * ratio(data.used, Math.max(1, data.limit)))))
+        const usedWidth = Math.max(28, Math.min(width - 22, Math.round((width - 1) * ratio(data.used, Math.max(1, data.limit)))))
         const asideWidth = width - usedWidth - 1
         const mapArea = usedWidth * mapHeight
         const tiles: Array<{ label: string; value: number; sub?: string; color: any; muted?: boolean }> = []
         let other = 0
         sorted.forEach((bucket, index) => {
           const cells = (bucket.tokens / Math.max(1, data.limit)) * mapArea
-          if (index < 4 && cells >= 24) {
+          if (index < 4 && cells >= 10) {
             tiles.push({
               label: BUCKET_LABELS[bucket.id] ?? bucket.id,
               short: BUCKET_SHORT[bucket.id] ?? bucket.id,
