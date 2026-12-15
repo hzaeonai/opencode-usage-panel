@@ -704,18 +704,14 @@ export default {
                 {[0, 1].map(() => (
                   <box flexDirection="row">
                     {tiles.map((tile, index) => {
-                      const barWidth = SIDEBAR_WIDTH - (tiles.length - 1)
                       const before = tiles.slice(0, index).reduce((sum, item) => sum + item.value, 0)
                       const after = before + tile.value
-                      const start = Math.round((before / total) * barWidth)
-                      const end = index === tiles.length - 1 ? barWidth : Math.round((after / total) * barWidth)
+                      const start = Math.round((before / total) * SIDEBAR_WIDTH)
+                      const end = index === tiles.length - 1 ? SIDEBAR_WIDTH : Math.round((after / total) * SIDEBAR_WIDTH)
                       return (
-                        <>
-                          <text fg={tile.color} wrapMode="none">
-                            {"█".repeat(Math.max(1, end - start))}
-                          </text>
-                          {index < tiles.length - 1 ? <text fg={faint} wrapMode="none">{" "}</text> : null}
-                        </>
+                        <text fg={tile.color} wrapMode="none">
+                          {"█".repeat(Math.max(1, end - start))}
+                        </text>
                       )
                     })}
                   </box>
