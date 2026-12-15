@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 498" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="660" height="498" rx="0" fill="#16181F"/>
+<rect x="179.36" y="28" width="301.28" height="442.3320800000001" rx="12" fill="#1D2029" stroke="#323645" stroke-width="1"/>
+<text x="195.4" y="57.2" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">上下文 </text>
+<text x="242.9" y="57.2" fill="#E0C070" font-size="13.2" font-weight="600" text-anchor="start">53.2%</text>
+<text x="290.4" y="57.2" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="start">· </text>
+<text x="306.2" y="57.2" fill="#7FD6A0" font-size="13.2" font-weight="600" text-anchor="start">健康</text>
+<text x="195.4" y="78.6" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">163.3k / 307.2k tokens</text>
+<text x="195.4" y="106.4" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">163.1k</text>
+<text x="195.4" y="189.8" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">147.6k</text>
+<line x1="239.4" y1="92.5" x2="239.4" y2="194.1" stroke="#323645" stroke-width="1"/>
+<polyline points="250.4,183.6 265.3,179.2 280.3,170.1 295.2,174.9 310.2,161.9 325.1,143.6 340.1,128.4 355.0,136.0 369.9,127.3 384.9,118.7 399.8,110.0 414.8,114.4 429.7,105.7 444.7,102.5 459.6,99.8" fill="none" stroke="#C9E2F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="195.4" y="213.3" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">近16步 · 高 163.1k 低 147.6k</text>
+<text x="195.4" y="239.0" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">构成 · 已用 163.3k</text>
+<rect x="195.36" y="259.2788" width="130.92977342314757" height="15" rx="0" fill="#C9E2F7"/>
+<rect x="326.2897734231476" y="259.2788" width="61.50731169626453" height="15" rx="0" fill="#ADCFED"/>
+<rect x="387.79708511941215" y="259.2788" width="34.95857930189834" height="15" rx="0" fill="#92BDE2"/>
+<rect x="422.7556644213105" y="259.2788" width="41.884335578689516" height="15" rx="0" fill="#77ABD7"/>
+<circle cx="199.9" cy="294.6" r="4" fill="#C9E2F7"/>
+<text x="210.4" y="298.9" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">Shell 输出</text>
+<text x="416.6" y="298.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="end">79.4k</text>
+<text x="464.6" y="298.9" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="end">49%</text>
+<circle cx="199.9" cy="315.6" r="4" fill="#ADCFED"/>
+<text x="210.4" y="319.8" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">模型推理</text>
+<text x="416.6" y="319.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="end">37.3k</text>
+<text x="464.6" y="319.8" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="end">23%</text>
+<circle cx="199.9" cy="336.6" r="4" fill="#92BDE2"/>
+<text x="210.4" y="340.8" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">压缩摘要</text>
+<text x="416.6" y="340.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="end">21.2k</text>
+<text x="464.6" y="340.8" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="end">13%</text>
+<circle cx="199.9" cy="357.5" r="4" fill="#77ABD7"/>
+<text x="210.4" y="361.7" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">其他</text>
+<text x="416.6" y="361.7" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="end">25.4k</text>
+<text x="464.6" y="361.7" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="end">16%</text>
+<text x="195.4" y="382.7" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">剩余 143.9k · 46.8% 可用</text>
+<text x="195.4" y="411.6" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">缓存命中 97.2% · 读 47.3m</text>
+<text x="195.4" y="432.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">费用 $0.00（未配置价格）</text>
+<text x="195.4" y="454.3" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">16 轮 · 200 步 · 38 tok/s</text>
+</svg>
