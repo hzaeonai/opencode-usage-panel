@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 736 86" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="736" height="86" rx="0" fill="#F1F2F4"/>
+<rect x="16" y="14" width="704" height="58" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
+<text x="40.0" y="48.0" fill="#85858C" font-size="15" font-weight="400" text-anchor="start">esc interrupt</text>
+<text x="696.0" y="48.0" fill="#54545C" font-size="15" font-weight="400" text-anchor="end">16轮/200步 · 38t/s · 输出144.9k · 缓存97.2% · 上下文 53.2%</text>
+</svg>

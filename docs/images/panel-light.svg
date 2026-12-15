@@ -28,8 +28,8 @@
 <text x="108.0" y="404.2" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">窗口构成 · 307.2k tokens</text>
 <text x="108.0" y="425.0" fill="#85858C" font-size="12.144" font-weight="400" text-anchor="start">面积 = token 数，灰色为未使用空间</text>
 <rect x="364.52000000000004" y="449.0251199999999" width="227.47999999999996" height="129.3072" rx="4" fill="#E3E5EA"/>
-<pattern id="dots4297040768" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#B6BAC2"/><circle cx="11" cy="11" r="1.15" fill="#B6BAC2"/></pattern>
-<rect x="371.52000000000004" y="456.0251199999999" width="213.47999999999996" height="115.3072" rx="0" fill="url(#dots4297040768)"/>
+<pattern id="dots4310705024" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#B6BAC2"/><circle cx="11" cy="11" r="1.15" fill="#B6BAC2"/></pattern>
+<rect x="371.52000000000004" y="456.0251199999999" width="213.47999999999996" height="115.3072" rx="0" fill="url(#dots4310705024)"/>
 <text x="374.5" y="468.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">剩余空间</text>
 <text x="374.5" y="486.6" fill="#85858C" font-size="11.879999999999999" font-weight="400" text-anchor="start">143.9k · 46.8%</text>
 <rect x="108.0" y="449.0251199999999" width="158.60760000000002" height="126.3072" rx="4" fill="#c8d6e3"/>

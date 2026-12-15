@@ -28,9 +28,10 @@
 
 **底栏**：一行看完当前会话的量和上下文压力，费用为 0 时不占位置。
 
-```
-16轮/200步 · 38t/s · 输出144.9k · 缓存97.2% · 上下文 53.2%
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/footer-dark.svg">
+  <img src="docs/images/footer-light.svg" width="100%" alt="底栏状态行：16轮/200步 · 38t/s · 输出144.9k · 缓存97.2% · 上下文 53.2%">
+</picture>
 
 **右侧边栏**（常驻，34 列）：占用百分比和健康状态、近 16 步上下文曲线、按 token 面积切分的占比条。
 
