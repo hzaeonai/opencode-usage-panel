@@ -186,7 +186,12 @@ const lineChart = (values: number[], width: number, height: number) => {
     y: span === 0 ? Math.floor((dotsHigh - 1) / 2) : Math.round((1 - (value - min) / span) * (dotsHigh - 1)),
   }))
 
-  setDot(points[0].x, points[0].y)
+  // Two dots thick: a single-dot diagonal in braille reads as a dotted line.
+  const stroke = (x: number, y: number) => {
+    setDot(x, y)
+    setDot(x, y + 1)
+  }
+  stroke(points[0].x, points[0].y)
   for (let index = 1; index < points.length; index += 1) {
     let x0 = points[index - 1].x
     let y0 = points[index - 1].y
@@ -198,7 +203,7 @@ const lineChart = (values: number[], width: number, height: number) => {
     const stepY = y0 < y1 ? 1 : -1
     let error = dx - dy
     for (;;) {
-      setDot(x0, y0)
+      stroke(x0, y0)
       if (x0 === x1 && y0 === y1) break
       const doubled = error * 2
       if (doubled > -dy) {
@@ -427,12 +432,13 @@ export default {
     const background = theme.background?.base?.buffer
     const luminance = background ? (0.2126 * background[0] + 0.7152 * background[1] + 0.0722 * background[2]) / 255 : 0.5
     const mode = luminance < 0.5 ? "300" : "400"
-    const palette = (index: number) => {
-      const families = theme.categorical ?? []
-      if (families.length === 0) return theme.text?.base
-      const family = families[index % families.length]
-      return family?.[mode] ?? family?.["400"] ?? theme.text?.base
-    }
+    // Okabe-Ito palette: readable with protanopia, deuteranopia and tritanopia.
+    // Highest-contrast entries come first for the current background.
+    const CB_PALETTE =
+      luminance < 0.5
+        ? ["#56b4e9", "#e69f00", "#009e73", "#cc79a7", "#f0e442", "#d55e00", "#9e9e9e"]
+        : ["#0072b2", "#d55e00", "#009e73", "#cc79a7", "#996600", "#3f8fc4", "#8a8a8a"]
+    const palette = (index: number) => CB_PALETTE[index % CB_PALETTE.length]
     const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? theme.text?.base
     const base = theme.text?.base
     const muted = theme.text?.muted
@@ -689,7 +695,7 @@ export default {
             </box>
             <text fg={muted} wrapMode="none">{`${compact(data.used)} / ${compact(data.limit)} tokens`}</text>
             <text fg={faint} wrapMode="none"> </text>
-            {chartRows(data.spark, SIDEBAR_WIDTH, 4, { chart: palette(1), label: faint, axis: border })}
+            {chartRows(data.spark, SIDEBAR_WIDTH, 4, { chart: palette(0), label: muted, axis: border })}
             <text fg={faint} wrapMode="none">{clip(`近${data.spark.length}步 · 高 ${compact(high)} 低 ${compact(low)}`, SIDEBAR_WIDTH)}</text>
             <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
@@ -804,7 +810,7 @@ export default {
             <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{`上下文增长 · 近 ${data.spark.length} 步`}</text>
             <text fg={faint} wrapMode="none">{clip(`每步 = 该步实际发出的提示词 token`, width)}</text>
-            {chartRows(data.spark, width, 5, { chart: palette(1), label: faint, axis: border })}
+            {chartRows(data.spark, width, 5, { chart: palette(0), label: muted, axis: border })}
             <text fg={faint} wrapMode="none">{clip(`高 ${compact(high)} · 低 ${compact(low)}`, width)}</text>
 
             <text fg={border} wrapMode="none">{divider}</text>

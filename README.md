@@ -145,12 +145,16 @@ haier-test/DeepSeek-V4-Flash#high
 - 监听 `message.updated`、`message.part.updated`、`session.execution.succeeded`、`session.idle`。
 - 切换会话或新建会话后自动跟随当前路由。
 
-## 主题
+## 配色（色盲友好）
 
-- 构成块底色 = 主题背景色与 `theme.categorical` 颜色按比例混合（浅底 13%，深底 24%），
-  文字用同一色系；根据**背景亮度**而不是 `themeMode` 选择 400/300 色阶
-- 折线、坐标、正文分别用 `categorical`、`text.faint`、`text.base / muted`
-- 健康状态用 `theme.hue.green / yellow / red`
+- 构成条、图例、折线统一使用 **Okabe-Ito** 配色：
+  蓝 `#0072B2`、朱红 `#D55E00`、绿 `#009E73`、紫 `#CC79A7`、黄 `#F0E442` 等。
+  这套颜色对红绿色盲、蓝黄色盲都做过区分度设计，不依赖主题自带的 categorical 色板。
+- 按背景亮度切换明暗两套：浅底用深色值（`#0072B2`…），深底用亮色值（`#56B4E9`、`#E69F00`…）。
+- 颜色不是唯一编码：构成条的分段顺序与图例行顺序一致，且每行都有名称、token、占比；
+  面板里的分块也都有文字标签。
+- 折线用 2 点宽的描边（Braille 单元内上下各 1 点），避免斜线在终端里看起来像虚线。
+- 健康状态仍用主题的 green / yellow / red，但同时写了「健康 / 注意 / 接近压缩」文字。
 
 ## 已知限制
 
