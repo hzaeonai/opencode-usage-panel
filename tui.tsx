@@ -4,7 +4,7 @@ import { createSignal, onCleanup } from "solid-js"
  * OpenCode TUI usage panel.
  *
  * - prompt footer: rounds/steps · speed · output tokens · cache hit · cost · context %
- * - sidebar (prepended): braille line chart, area-proportional treemap, key session stats
+ * - sidebar (prepended): braille line chart, composition strip + legend, key session stats
  * - /ctx: right-side detail panel with the full window treemap and session breakdown
  *
  * Sources
@@ -643,8 +643,8 @@ export default {
           `${data.rounds}轮/${data.steps}步`,
           data.tps ? `${data.tps.toFixed(0)}t/s` : undefined,
           `输出${compact(data.output)}`,
-          `缓存命中${formatPercent(data.cacheSessionPct)}`,
-          data.cost > 0 ? formatCost(data.cost) : "$0",
+          `缓存${formatPercent(data.cacheSessionPct)}`,
+          data.cost > 0 ? formatCost(data.cost) : undefined,
           `上下文 ${formatPercent(data.pct)}`,
         ].filter(Boolean)
         return (
@@ -666,7 +666,7 @@ export default {
         const sorted = [...data.buckets].sort((a, b) => b.tokens - a.tokens)
         const colorFor = new Map<string, any>()
         sorted.forEach((bucket, index) => colorFor.set(bucket.id, palette(index)))
-        const shown = sorted.slice(0, 2)
+        const shown = sorted.slice(0, 3)
         const shownSum = shown.reduce((sum, bucket) => sum + bucket.tokens, 0)
         const rest = Math.max(0, data.used - shownSum)
         const remaining = Math.max(0, data.limit - data.used)
@@ -675,21 +675,12 @@ export default {
         const tiles = [
           ...shown.map((bucket) => ({
             label: BUCKET_LABELS[bucket.id] ?? bucket.id,
-            short: BUCKET_SHORT[bucket.id] ?? bucket.id,
             value: bucket.tokens,
-            sub: `${compact(bucket.tokens)} ${Math.round(ratio(bucket.tokens, data.used) * 100)}%`,
             color: colorFor.get(bucket.id) ?? faint,
           })),
-          ...(rest > 1 ? [{ label: "其他", value: rest, sub: compact(rest), color: palette(2) }] : []),
+          ...(rest > 1 ? [{ label: "其他", value: rest, color: palette(3) }] : []),
         ]
-        const chips = [
-          ...sorted.slice(0, 3).map((bucket) => ({
-            label: BUCKET_LABELS[bucket.id] ?? bucket.id,
-            value: compact(bucket.tokens),
-            color: colorFor.get(bucket.id) ?? faint,
-          })),
-          ...(rest > 1 ? [{ label: "其他", value: compact(rest), color: palette(2) }] : []),
-        ]
+        const total = Math.max(1, tiles.reduce((sum, tile) => sum + tile.value, 0))
         return (
           <box flexDirection="column" flexShrink={0}>
             <box flexDirection="row">
@@ -703,11 +694,32 @@ export default {
             <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
             {tiles.length > 0 ? (
-              treemap(tiles, SIDEBAR_WIDTH, 8)
+              <>
+                <box flexDirection="row">
+                  {tiles.map((tile, index) => {
+                    const before = tiles.slice(0, index).reduce((sum, item) => sum + item.value, 0)
+                    const after = before + tile.value
+                    const start = Math.round((before / total) * SIDEBAR_WIDTH)
+                    const end = index === tiles.length - 1 ? SIDEBAR_WIDTH : Math.round((after / total) * SIDEBAR_WIDTH)
+                    return (
+                      <text fg={tile.color} wrapMode="none">
+                        {"█".repeat(Math.max(0, end - start))}
+                      </text>
+                    )
+                  })}
+                </box>
+                {tiles.map((tile) => (
+                  <box flexDirection="row">
+                    <text fg={tile.color} wrapMode="none">{"● "}</text>
+                    <text fg={base} wrapMode="none">{padRight(clip(tile.label, 10), 10)}</text>
+                    <text fg={muted} wrapMode="none">{padLeft(compact(tile.value), 6)}</text>
+                    <text fg={faint} wrapMode="none">{padLeft(`${Math.round(ratio(tile.value, data.used) * 100)}%`, 5)}</text>
+                  </box>
+                ))}
+              </>
             ) : (
               <text fg={faint} wrapMode="none">{"暂无构成数据"}</text>
             )}
-            {legend(chips, SIDEBAR_WIDTH)}
             <text fg={muted} wrapMode="none">{clip(`剩余 ${compact(remaining)} · ${formatPercent(ratio(remaining, data.limit) * 100)} 可用`, SIDEBAR_WIDTH)}</text>
             <text fg={faint} wrapMode="none"> </text>
             <text fg={muted} wrapMode="none">{clip(`缓存命中 ${formatPercent(data.cacheSessionPct)} · 读 ${compact(data.cacheRead)}`, SIDEBAR_WIDTH)}</text>
@@ -767,7 +779,10 @@ export default {
         ]
         return (
           <box flexDirection="column" flexShrink={0}>
-            <text fg={base} wrapMode="none">{"用量详情"}</text>
+            <box flexDirection="row">
+              <text fg={base} wrapMode="none">{"用量详情"}</text>
+              <text fg={faint} wrapMode="none">{"   esc 关闭"}</text>
+            </box>
             <text fg={faint} wrapMode="none">{clip(data.model ?? "未知模型", width)}</text>
             <text fg={border} wrapMode="none">{divider}</text>
 
@@ -835,7 +850,19 @@ export default {
           group: "Usage",
           palette: true,
           slash: { name: "ctx", aliases: ["tokens"] },
-          run: () => context.ui.panel.open("usage.detail"),
+          run: () => {
+            const active = context.ui.panel.current()
+            if (active?.name === "usage.detail") return context.ui.panel.close()
+            return context.ui.panel.open("usage.detail")
+          },
+        },
+        {
+          id: "usage.detail.close",
+          title: "关闭用量详情",
+          group: "Usage",
+          bind: "escape",
+          enabled: () => context.ui.panel.current()?.name === "usage.detail",
+          run: () => context.ui.panel.close(),
         },
       ],
     }))
