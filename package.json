@@ -1,0 +1,23 @@
+{
+  "name": "opencode-usage-panel",
+  "version": "0.1.0",
+  "description": "OpenCode TUI usage panel: context window, cache hit, cost, rounds/steps, right-side detail panel",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./tui.tsx",
+    "./tui": "./tui.tsx"
+  },
+  "files": [
+    "tui.tsx",
+    "README.md"
+  ],
+  "keywords": [
+    "opencode",
+    "tui",
+    "plugin",
+    "usage",
+    "tokens"
+  ],
+  "license": "MIT"
+}
