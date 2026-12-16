@@ -37,9 +37,18 @@ type UsagePayload = {
   steps?: Array<{ prompt: number }>
 }
 
+type GoMeter = { percent?: number; limited?: boolean; resetsAt?: number }
+
+type GoLimits = {
+  workspace?: { id?: string; name?: string; usageURL?: string }
+  go?: { rolling?: GoMeter; weekly?: GoMeter; monthly?: GoMeter } | null
+}
+
 type Snapshot = {
   sessionID: string
   model?: string
+  providerID?: string
+  isGo: boolean
   used: number
   limit: number
   pct: number
@@ -57,7 +66,8 @@ type Snapshot = {
   rounds: number
   steps: number
   cost: number
-  hasPricing: boolean
+  showCost: boolean
+  go?: GoLimits
   tps?: number
   buckets: Bucket[]
   spark: number[]
@@ -115,8 +125,90 @@ const formatPercent = (value?: number) => {
 const formatCost = (value: number) => {
   if (value <= 0) return "$0.00"
   if (value >= 1) return `$${value.toFixed(2)}`
-  if (value >= 0.01) return `$${value.toFixed(3)}`
-  return `$${value.toFixed(4)}`
+  const trim = (text: string) => text.replace(/0+$/, "").replace(/\.$/, "")
+  if (value >= 0.01) return `$${trim(value.toFixed(3))}`
+  if (value < 0.0001) return "<$0.0001"
+  return `$${trim(value.toFixed(4))}`
+}
+
+const formatReset = (ts?: number) => {
+  if (!ts || !Number.isFinite(ts)) return ""
+  const date = new Date(ts)
+  const now = new Date()
+  const pad = (value: number) => String(value).padStart(2, "0")
+  const time = `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  if (date.toDateString() === now.toDateString()) return `今天 ${time}`
+  const day = `${date.getMonth() + 1}月${date.getDate()}日 ${time}`
+  return date.getFullYear() === now.getFullYear() ? day : `${date.getFullYear()}年${day}`
+}
+
+// Remaining quota = 100 - used; round `used` first so 1% used never reads as 100% left.
+const goMeterLeft = (meter?: GoMeter) => {
+  if (!meter || !Number.isFinite(meter.percent)) return undefined
+  const used = Math.max(0, Math.min(100, Math.round(meter.percent as number)))
+  return 100 - used
+}
+
+const meterShort = (meter: GoMeter | undefined, label: string) => {
+  if (!meter || !Number.isFinite(meter.percent)) return `${label} —`
+  if (meter.limited) return `${label} 已用尽`
+  return `${label} 剩 ${goMeterLeft(meter)}%`
+}
+
+const meterSummary = (meter: GoMeter | undefined) => {
+  if (!meter || !Number.isFinite(meter.percent)) return "—"
+  const used = Math.max(0, Math.min(100, Math.round(meter.percent as number)))
+  const reset = meter.resetsAt ? ` · ${formatReset(meter.resetsAt)} 重置` : ""
+  const state = meter.limited ? "已用尽" : `剩 ${100 - used}%`
+  return `已用 ${used}% · ${state}${reset}`
+}
+
+// Cost tables mirror the host: `cost` entries are USD per million tokens,
+// optional `tier` entries apply when the context exceeds `tier.size`.
+const priceEntry = (table: any[], contextTokens: number) => {
+  if (!Array.isArray(table) || table.length === 0) return undefined
+  const tiered = table
+    .filter((entry: any) => entry?.tier?.type === "context" && contextTokens > (entry.tier?.size ?? Infinity))
+    .sort((a: any, b: any) => (b.tier?.size ?? 0) - (a.tier?.size ?? 0))[0]
+  return tiered ?? table.find((entry: any) => entry?.tier === undefined)
+}
+
+const priceTableUsable = (table: any[]) => {
+  if (!Array.isArray(table) || table.length === 0) return false
+  return table.some(
+    (entry: any) =>
+      (entry?.input ?? 0) > 0 ||
+      (entry?.output ?? 0) > 0 ||
+      (entry?.cache?.read ?? entry?.cache_read ?? 0) > 0 ||
+      (entry?.cache?.write ?? entry?.cache_write ?? 0) > 0,
+  )
+}
+
+const messageTokens = (message: any) => ({
+  input: message?.tokens?.input ?? 0,
+  output: message?.tokens?.output ?? 0,
+  reasoning: message?.tokens?.reasoning ?? 0,
+  cacheRead: message?.tokens?.cache?.read ?? 0,
+  cacheWrite: message?.tokens?.cache?.write ?? 0,
+})
+
+const costForTokens = (table: any[], tokens: ReturnType<typeof messageTokens>) => {
+  const entry: any = priceEntry(table, tokens.input + tokens.cacheRead + tokens.cacheWrite)
+  if (!entry) return 0
+  const read = entry.cache?.read ?? entry.cache_read ?? 0
+  const write = entry.cache?.write ?? entry.cache_write ?? 0
+  return (
+    (tokens.input * (entry.input ?? 0) +
+      (tokens.output + tokens.reasoning) * (entry.output ?? 0) +
+      tokens.cacheRead * read +
+      tokens.cacheWrite * write) /
+    1_000_000
+  )
+}
+
+const findModel = (models: any[], providerID?: string, modelID?: string) => {
+  if (!providerID || !modelID) return undefined
+  return models.find((model: any) => model?.providerID === providerID && (model?.id === modelID || model?.modelID === modelID))
 }
 
 // CJK glyphs occupy two terminal columns; pad by display width so columns stay aligned.
@@ -355,9 +447,11 @@ const buildSnapshot = (
   sessionID: string,
   payload: UsagePayload,
   totals: { input: number; output: number; reasoning: number; cacheRead: number; cacheWrite: number },
-  cost: number,
+  sessionCost: number,
   counts: { rounds: number; steps: number },
   recent: any[],
+  models: any[],
+  limits?: GoLimits,
 ): Snapshot => {
   const window = payload.window
   const used = (window?.measured ?? 0) + (window?.lastOutput ?? 0) + (window?.lastReasoning ?? 0)
@@ -389,11 +483,39 @@ const buildSnapshot = (
   const remaining = Math.max(0, limit - used - (window?.reserve ?? 0))
   const capacity = avgPrompt > 0 && remaining > 0 ? Math.floor(remaining / avgPrompt) : undefined
 
+  // Current provider: the context window's model, falling back to the newest assistant message.
+  const lastAssistant = recent.find((message: any) => message?.type === "assistant" && message?.model)
+  const providerID = window?.model?.providerID ?? lastAssistant?.model?.providerID
+  const isGo = providerID === "opencode-go"
+
+  // Session cost: use the host-reported message cost when present; otherwise fall back to
+  // the model's price table (OpenCode Go bills a subscription so its messages report 0).
+  let computedCost = 0
+  for (const message of recent) {
+    if (message?.type !== "assistant") continue
+    const reported = Number(message?.cost)
+    if (Number.isFinite(reported) && reported > 0) {
+      computedCost += reported
+      continue
+    }
+    const table = findModel(models, message?.model?.providerID, message?.model?.id)?.cost
+    if (!priceTableUsable(table)) continue
+    computedCost += costForTokens(table, messageTokens(message))
+  }
+  const cost = recent.length > 0 ? computedCost : Math.max(0, Number(sessionCost) || 0)
+  const showCost = isGo || cost > 0
+  const go =
+    limits && typeof limits === "object"
+      ? { workspace: limits.workspace, go: limits.go ?? undefined }
+      : undefined
+
   return {
     sessionID,
     model: window?.model
       ? `${window.model.providerID}/${window.model.id}${window.model.variant ? `#${window.model.variant}` : ""}`
       : undefined,
+    providerID,
+    isGo,
     used,
     limit,
     pct: ratio(used, limit) * 100,
@@ -411,7 +533,8 @@ const buildSnapshot = (
     rounds: counts.rounds,
     steps: counts.steps || steps.length,
     cost,
-    hasPricing: cost > 0,
+    showCost,
+    go,
     tps,
     buckets: (payload.buckets ?? []).filter((bucket) => bucket.tokens > 0),
     spark: prompts.slice(-16),
@@ -503,6 +626,40 @@ export default {
       return { label: "健康", fg: hue("green") }
     }
 
+    const currentLocation = () => context.location ?? context.data?.location?.default?.()
+
+    const loadModels = async (location: any): Promise<any[]> => {
+      try {
+        const read = () => {
+          const list = context.data?.location?.model?.list?.(location)
+          return Array.isArray(list) ? list : []
+        }
+        let models = read()
+        if (models.length === 0) {
+          try {
+            await context.data?.location?.model?.sync?.(location)
+          } catch {}
+          models = read()
+        }
+        return models
+      } catch {
+        return []
+      }
+    }
+
+    // OpenCode Go allowance (5-hour rolling, weekly, monthly) for the signed-in Console workspace.
+    const loadGoLimits = async (location: any): Promise<GoLimits | undefined> => {
+      try {
+        const api = context.client?.experimental?.usage?.limits
+        if (typeof api !== "function" || !location) return undefined
+        const result = await api({ location })
+        const value = result?.data ?? result
+        return value && typeof value === "object" ? (value as GoLimits) : undefined
+      } catch {
+        return undefined
+      }
+    }
+
     const refresh = async (sessionID: string, key: string) => {
       if (inFlight) return
       inFlight = true
@@ -523,8 +680,15 @@ export default {
           cacheRead: tokens.cache?.read ?? 0,
           cacheWrite: tokens.cache?.write ?? 0,
         }
+        const location = currentLocation()
+        const models = await loadModels(location)
+        const providerID = payload.window.model?.providerID ?? session?.model?.providerID
+        const limits = providerID === "opencode-go" ? await loadGoLimits(location) : undefined
+        if (disposed) return
         const recent = context.data?.session?.message?.list?.(sessionID) ?? []
-        setSnapshot(buildSnapshot(sessionID, payload, totals, session?.cost ?? 0, { rounds, steps }, recent))
+        setSnapshot(
+          buildSnapshot(sessionID, payload, totals, session?.cost ?? 0, { rounds, steps }, recent, models, limits),
+        )
         lastKey = key
       } catch {
         // Usage is diagnostic only; never break the transcript or footer.
@@ -541,7 +705,7 @@ export default {
         return
       }
       const session = context.data?.session?.get?.(sessionID)
-      const key = `${sessionID}|${session?.tokens?.input ?? 0}|${session?.tokens?.output ?? 0}|${session?.tokens?.cache?.read ?? 0}|${session?.time?.idle ?? 0}|${session?.time?.updated ?? 0}`
+      const key = `${sessionID}|${session?.model?.providerID ?? ""}|${session?.model?.id ?? ""}|${session?.tokens?.input ?? 0}|${session?.tokens?.output ?? 0}|${session?.tokens?.cache?.read ?? 0}|${session?.time?.idle ?? 0}|${session?.time?.updated ?? 0}`
       if (key === lastKey) return
       void refresh(sessionID, key)
     }
@@ -780,7 +944,15 @@ export default {
             <text fg={muted} wrapMode="none">{clip(`剩余 ${compact(remaining)} · ${formatPercent(ratio(remaining, data.limit) * 100)} 可用`, SIDEBAR_WIDTH)}</text>
             <text fg={faint} wrapMode="none"> </text>
             <text fg={muted} wrapMode="none">{clip(`缓存命中 ${formatPercent(data.cacheSessionPct)} · 读 ${compact(data.cacheRead)}`, SIDEBAR_WIDTH)}</text>
-            <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}${data.hasPricing ? "" : "（未配置价格）"}`, SIDEBAR_WIDTH)}</text>
+            {data.showCost ? (
+              <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}${data.isGo ? " · Go 计价" : ""}`, SIDEBAR_WIDTH)}</text>
+            ) : null}
+            {data.isGo && data.go?.go ? (
+              <>
+                <text fg={muted} wrapMode="none">{clip(`Go 额度 ${meterShort(data.go.go.rolling, "5h")}`, SIDEBAR_WIDTH)}</text>
+                <text fg={muted} wrapMode="none">{clip(`${meterShort(data.go.go.weekly, "周")} · ${meterShort(data.go.go.monthly, "月")}`, SIDEBAR_WIDTH)}</text>
+              </>
+            ) : null}
             <text fg={muted} wrapMode="none">{`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(0)} tok/s` : "—"}`}</text>
           </box>
         )
@@ -889,7 +1061,30 @@ export default {
               <text fg={faint} wrapMode="none">{clip(`（最近一次 ${formatPercent(data.cacheLastPct)}）`, Math.max(0, width - 14))}</text>
             </box>
             <text fg={muted} wrapMode="none">{clip(`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(1)} tok/s` : "速率 —"}`, width)}</text>
-            <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}${data.hasPricing ? "" : "（此模型未配置价格）"} · 压缩 ${data.compactionCount} 次${data.compacted ? " · 当前已压缩" : ""}`, width)}</text>
+            {(() => {
+              const compaction = `压缩 ${data.compactionCount} 次${data.compacted ? " · 当前已压缩" : ""}`
+              const fee = data.showCost ? `费用 ${formatCost(data.cost)}${data.isGo ? "（Go 计价）" : ""}` : undefined
+              const text = [fee, compaction].filter(Boolean).join(" · ")
+              return (
+                <text fg={muted} wrapMode="none">
+                  {clip(text, width)}
+                </text>
+              )
+            })()}
+            {data.isGo && data.go?.go ? (
+              <>
+                <text fg={base} wrapMode="none">
+                  {clip(
+                    `${data.go?.workspace?.name ? `OpenCode Go · ${data.go.workspace.name}` : "OpenCode Go"} · 5 小时 ${meterSummary(data.go.go.rolling)}`,
+                    width,
+                  )}
+                </text>
+                <text fg={muted} wrapMode="none">{clip(`本周 ${meterSummary(data.go.go.weekly)}`, width)}</text>
+                <text fg={muted} wrapMode="none">{clip(`本月 ${meterSummary(data.go.go.monthly)}`, width)}</text>
+              </>
+            ) : data.isGo ? (
+              <text fg={faint} wrapMode="none">{clip("OpenCode Go 额度 · 未登录 Console 或暂不可用", width)}</text>
+            ) : null}
 
             <text fg={faint} wrapMode="none"> </text>
             <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入", width)}</text>
@@ -930,6 +1125,7 @@ export default {
       if (
         type === "message.updated" ||
         type === "message.part.updated" ||
+        type === "session.updated" ||
         type === "session.execution.succeeded" ||
         type === "session.idle"
       ) {

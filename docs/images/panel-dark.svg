@@ -1,69 +1,71 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 868" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
-<rect x="0" y="0" width="700" height="868" rx="0" fill="#16181F"/>
-<rect x="90.0" y="28" width="520" height="811.7218400000003" rx="12" fill="#1D2029" stroke="#323645" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 935" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="700" height="935" rx="0" fill="#16181F"/>
+<rect x="90.0" y="28" width="520" height="878.8781600000003" rx="12" fill="#1D2029" stroke="#323645" stroke-width="1"/>
 <text x="108.0" y="59.2" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">用量详情</text>
 <text x="184.6" y="59.2" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="start">esc 关闭</text>
-<text x="108.0" y="80.1" fill="#767D90" font-size="12.144" font-weight="400" text-anchor="start">haier-test/DeepSeek-V4-Flash#high</text>
+<text x="108.0" y="80.1" fill="#767D90" font-size="12.144" font-weight="400" text-anchor="start">opencode-go/deepseek-v4.1-flash#high</text>
 <line x1="108.0" y1="95.1" x2="592.0" y2="95.1" stroke="#323645" stroke-width="1"/>
 <text x="108.0" y="114.9" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">上下文窗口</text>
 <text x="108.0" y="136.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">已用 </text>
-<text x="142.3" y="136.8" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">163,316</text>
-<text x="205.7" y="136.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">/ 307,200</text>
-<text x="300.7" y="136.8" fill="#E0C070" font-size="13.2" font-weight="600" text-anchor="start">53.2%</text>
-<text x="348.2" y="136.8" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="start">· </text>
-<text x="364.1" y="136.8" fill="#7FD6A0" font-size="13.2" font-weight="600" text-anchor="start">健康</text>
-<rect x="108.0" y="159.72591999999997" width="257.488" height="14" rx="0" fill="#ADCFED"/>
-<rect x="365.488" y="159.72591999999997" width="153.91199999999998" height="14" rx="0" fill="#242733"/>
+<text x="142.3" y="136.8" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">299,374</text>
+<text x="205.7" y="136.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">/ 1,000,000</text>
+<text x="308.6" y="136.8" fill="#7FD6A0" font-size="13.2" font-weight="600" text-anchor="start">29.9%</text>
+<text x="356.2" y="136.8" fill="#767D90" font-size="13.2" font-weight="400" text-anchor="start">· </text>
+<text x="372.0" y="136.8" fill="#7FD6A0" font-size="13.2" font-weight="600" text-anchor="start">健康</text>
+<rect x="108.0" y="159.72591999999997" width="144.716" height="14" rx="0" fill="#ADCFED"/>
+<rect x="252.716" y="159.72591999999997" width="266.68399999999997" height="14" rx="0" fill="#242733"/>
 <rect x="519.4" y="159.72591999999997" width="72.60000000000001" height="14" rx="0" fill="#1d2029"/>
-<line x1="365.5" y1="156.7" x2="365.5" y2="176.7" stroke="#E4E6EE" stroke-width="1.8"/>
-<text x="108.0" y="195.6" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">自动压缩线 261.1k · 剩余 143.9k（46.8%）</text>
+<line x1="252.7" y1="156.7" x2="252.7" y2="176.7" stroke="#E4E6EE" stroke-width="1.8"/>
+<text x="108.0" y="195.6" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">自动压缩线 850k · 剩余 700.6k（70.1%）</text>
 <text x="108.0" y="225.9" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">上下文增长 · 近 16 步</text>
 <text x="108.0" y="246.7" fill="#767D90" font-size="12.144" font-weight="400" text-anchor="start">每步 = 该步实际发出的提示词 token</text>
-<text x="108.0" y="273.8" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">163.1k</text>
-<text x="108.0" y="342.7" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">147.6k</text>
+<text x="108.0" y="273.8" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">299.1k</text>
+<text x="108.0" y="342.7" fill="#A7AEC0" font-size="11.616" font-weight="400" text-anchor="start">254.7k</text>
 <line x1="152.0" y1="261.3" x2="152.0" y2="345.8" stroke="#323645" stroke-width="1"/>
-<polyline points="163.0,336.5 193.4,333.0 223.9,325.6 254.3,329.5 284.7,319.0 315.1,304.0 345.6,291.8 376.0,297.9 406.4,290.9 436.9,283.9 467.3,276.8 497.7,280.3 528.1,273.3 558.6,270.7 589.0,268.5" fill="none" stroke="#C9E2F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="108.0" y="361.4" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">高 163.1k · 低 147.6k</text>
+<polyline points="163.0,336.5 193.4,333.0 223.9,325.5 254.3,329.5 284.7,318.9 315.1,304.0 345.6,291.8 376.0,297.9 406.4,290.9 436.9,283.8 467.3,276.8 497.7,280.3 528.1,273.2 558.6,270.6 589.0,268.5" fill="none" stroke="#C9E2F7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108.0" y="361.4" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">高 299.1k · 低 254.7k</text>
 <line x1="108.0" y1="384.4" x2="592.0" y2="384.4" stroke="#323645" stroke-width="1"/>
-<text x="108.0" y="404.2" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">窗口构成 · 307.2k tokens</text>
+<text x="108.0" y="404.2" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">窗口构成 · 1m tokens</text>
 <text x="108.0" y="425.0" fill="#767D90" font-size="12.144" font-weight="400" text-anchor="start">面积 = token 数，灰色为未使用空间</text>
-<rect x="364.52000000000004" y="449.0251199999999" width="227.47999999999996" height="129.3072" rx="4" fill="#242733"/>
-<pattern id="dots4311495680" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#4C5162"/><circle cx="11" cy="11" r="1.15" fill="#4C5162"/></pattern>
-<rect x="371.52000000000004" y="456.0251199999999" width="213.47999999999996" height="115.3072" rx="0" fill="url(#dots4311495680)"/>
-<text x="374.5" y="468.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">剩余空间</text>
-<text x="374.5" y="486.6" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">143.9k · 46.8%</text>
-<rect x="108.0" y="449.0251199999999" width="158.60760000000002" height="126.3072" rx="4" fill="#3d444f"/>
-<text x="118.0" y="468.8" fill="#dde5f0" font-size="13.2" font-weight="400" text-anchor="start">Shell 输出</text>
-<text x="118.0" y="486.6" fill="#d9e4f2" font-size="11.879999999999999" font-weight="400" text-anchor="start">79.4k 49%</text>
-<rect x="269.60760000000005" y="449.0251199999999" width="94.91240000000002" height="66.825888" rx="4" fill="#37404c"/>
-<text x="277.6" y="467.4" fill="#d6e0ee" font-size="12.144" font-weight="400" text-anchor="start">模型推理</text>
-<text x="277.6" y="483.4" fill="#ceddee" font-size="11.088" font-weight="400" text-anchor="start">37.3k 23%</text>
-<rect x="269.60760000000005" y="518.8510079999999" width="94.91240000000002" height="31.912944000000003" rx="4" fill="#313c4a"/>
-<text x="277.6" y="536.6" fill="#d0dceb" font-size="11.088" font-weight="400" text-anchor="start">压缩摘要</text>
-<rect x="269.60760000000005" y="553.7639519999999" width="94.91240000000002" height="21.568367999999985" rx="4" fill="#2b3847"/>
-<text x="277.6" y="570.4" fill="#c9d7e8" font-size="11.088" font-weight="400" text-anchor="start">其他</text>
+<rect x="252.716" y="449.0251199999999" width="339.284" height="129.3072" rx="4" fill="#242733"/>
+<pattern id="dots4424301312" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#4C5162"/><circle cx="11" cy="11" r="1.15" fill="#4C5162"/></pattern>
+<rect x="259.716" y="456.0251199999999" width="325.284" height="115.3072" rx="0" fill="url(#dots4424301312)"/>
+<text x="262.7" y="468.8" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">剩余空间</text>
+<text x="262.7" y="486.6" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">700.6k · 70.1%</text>
+<rect x="108.0" y="449.0251199999999" width="82.67187200000001" height="126.3072" rx="4" fill="#3d444f"/>
+<text x="115.0" y="468.2" fill="#dde5f0" font-size="11.351999999999999" font-weight="400" text-anchor="start">Shell</text>
+<text x="115.0" y="485.5" fill="#dde5f0" font-size="11.351999999999999" font-weight="400" text-anchor="start">输出</text>
+<rect x="193.671872" y="449.0251199999999" width="59.044128" height="56.481312" rx="4" fill="#37404c"/>
+<text x="197.7" y="466.8" fill="#d6e0ee" font-size="10.56" font-weight="400" text-anchor="start">推理</text>
+<rect x="193.671872" y="508.5064319999999" width="59.044128" height="33.206016000000005" rx="4" fill="#313c4a"/>
+<text x="197.7" y="525.6" fill="#d0dceb" font-size="10.296" font-weight="400" text-anchor="start">摘要</text>
+<rect x="193.671872" y="544.7124479999999" width="59.044128" height="30.619871999999987" rx="4" fill="#2b3847"/>
+<text x="197.7" y="561.4" fill="#c9d7e8" font-size="10.296" font-weight="400" text-anchor="start">其他</text>
 <circle cx="112.0" cy="598.1" r="3.8" fill="#C9E2F7"/>
 <text x="121.0" y="602.3" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">Shell 输出</text>
-<text x="338.0" y="602.3" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">79.4k</text>
-<circle cx="354.0" cy="598.1" r="3.8" fill="#ADCFED"/>
-<text x="363.0" y="602.3" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">模型推理</text>
-<text x="580.0" y="602.3" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">37.3k</text>
-<circle cx="112.0" cy="617.9" r="3.8" fill="#92BDE2"/>
-<text x="121.0" y="622.1" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">压缩摘要</text>
-<text x="338.0" y="622.1" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">21.2k</text>
-<circle cx="354.0" cy="617.9" r="3.8" fill="#77ABD7"/>
-<text x="363.0" y="622.1" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">其他</text>
-<text x="580.0" y="622.1" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">18.2k</text>
+<text x="338.0" y="602.3" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">177.1k</text>
+<circle cx="354.0" cy="598.1" r="3.8" fill="#77ABD7"/>
+<text x="363.0" y="602.3" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">其他</text>
+<text x="580.0" y="602.3" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">62.3k</text>
+<circle cx="112.0" cy="617.9" r="3.8" fill="#ADCFED"/>
+<text x="121.0" y="622.1" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">模型推理</text>
+<text x="338.0" y="622.1" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">38.8k</text>
+<circle cx="354.0" cy="617.9" r="3.8" fill="#92BDE2"/>
+<text x="363.0" y="622.1" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">压缩摘要</text>
+<text x="580.0" y="622.1" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">21.2k</text>
 <circle cx="112.0" cy="637.7" r="3.8" fill="#4C5162"/>
 <text x="121.0" y="641.9" fill="#E4E6EE" font-size="11.879999999999999" font-weight="400" text-anchor="start">剩余</text>
-<text x="338.0" y="641.9" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">143.9k</text>
-<line x1="108.0" y1="655.5" x2="592.0" y2="655.5" stroke="#323645" stroke-width="1"/>
-<text x="108.0" y="675.3" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">本次会话累计</text>
-<text x="108.0" y="696.2" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">新增输入 1.4m · 输出 144.9k · 推理 209k</text>
-<text x="108.0" y="716.0" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">缓存读 47.3m · 缓存写 0 · 未命中 5 次</text>
-<text x="108.0" y="735.8" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">缓存命中 97.2%（最近一次 99.9%）</text>
-<text x="108.0" y="755.6" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">16 轮 · 200 步 · 37.7 tok/s</text>
-<text x="108.0" y="775.4" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">费用 $0.00（此模型未配置价格） · 压缩 2 次</text>
-<text x="108.0" y="802.5" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">说明 · 缓存命中 = 缓存读 / 全部输入</text>
-<text x="108.0" y="821.7" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">说明 · 速率 = 输出 token / 生成耗时</text>
+<text x="338.0" y="641.9" fill="#A7AEC0" font-size="11.879999999999999" font-weight="400" text-anchor="end">700.6k</text>
+<line x1="108.0" y1="662.8" x2="592.0" y2="662.8" stroke="#323645" stroke-width="1"/>
+<text x="108.0" y="682.6" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">本次会话累计</text>
+<text x="108.0" y="703.5" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">新增输入 2.5m · 输出 185.9k · 推理 249.5k</text>
+<text x="108.0" y="723.3" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">缓存读 68.2m · 缓存写 0 · 未命中 10 次</text>
+<text x="108.0" y="743.1" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">缓存命中 96.5%（最近一次 99.8%）</text>
+<text x="108.0" y="762.9" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">20 轮 · 200 步 · 28.7 tok/s</text>
+<text x="108.0" y="782.7" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">费用 $0.178（Go 计价） · 压缩 2 次 · 当前已压缩</text>
+<text x="108.0" y="805.0" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">OpenCode Go · Personal · 5 小时 已用 3% · 剩 97% · 今天 21:02 重置</text>
+<text x="108.0" y="824.9" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">本周 已用 1% · 剩 99% · 12月21日 08:00 重置</text>
+<text x="108.0" y="844.7" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">本月 已用 0% · 剩 100% · 2027年1月16日 15:35 重置</text>
+<text x="108.0" y="869.7" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">说明 · 缓存命中 = 缓存读 / 全部输入</text>
+<text x="108.0" y="888.9" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">说明 · 速率 = 输出 token / 生成耗时</text>
 </svg>
