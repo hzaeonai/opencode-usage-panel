@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 817 86" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
-<rect x="0" y="0" width="817" height="86" rx="0" fill="#F1F2F4"/>
-<rect x="16" y="14" width="785" height="58" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 826 86" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="826" height="86" rx="0" fill="#F1F2F4"/>
+<rect x="16" y="14" width="794" height="58" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
 <text x="40.0" y="48.0" fill="#85858C" font-size="15" font-weight="400" text-anchor="start">esc interrupt</text>
-<text x="777.0" y="48.0" fill="#54545C" font-size="15" font-weight="400" text-anchor="end">20轮/200步 · 29t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%</text>
+<text x="786.0" y="48.0" fill="#54545C" font-size="15" font-weight="400" text-anchor="end">20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%</text>
 </svg>

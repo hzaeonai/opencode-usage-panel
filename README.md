@@ -73,7 +73,7 @@
    路径必须是绝对路径，把 `/Users/you` 换成自己的家目录。
 
 3. 重新打开 OpenCode 并进入任意会话。右侧 34 列出现上下文曲线与构成条，
-   底栏出现 `20轮/200步 · 29t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%`（模型未配价时没有 `$` 段）。
+   底栏出现 `20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%`（模型未配价时没有 `$` 段）。
    首次进入会话要等一次刷新（约 1 秒），之后随消息自动更新。
 
 4. 需要完整构成时输入 `/ctx`；面板打开后按 `Esc` 关闭，`/tokens` 是同一个命令的别名。
@@ -144,13 +144,14 @@
 | 会话累计 token、费用 | `context.data.session.get(sessionID)`、`context.data.session.message.list(sessionID)` 与模型价格表 |
 | OpenCode Go 额度（5 小时 / 本周 / 本月） | `GET /api/experimental/usage/limits`（已登录 Console 时返回） |
 | 轮次 / 步数 | `context.client.message.list({ sessionID, type })` |
-| 速率 | 优先 `completed - created`，回退 `streamed - firstToken`（最近 5 条 assistant） |
+| 速率 | 当前轮次的 assistant 消息：`Σ(output + reasoning) / Σ(streamed − firstToken)`，与内置消息头部的 `tok/s` 同口径 |
 
 - 上下文占用 = `measured + lastOutput + lastReasoning`，与 OpenCode 内置数字一致
 - 缓存命中 = 缓存读 / (输入 + 缓存读 + 缓存写)
 - 分桶按 token 数降序，侧栏取前三项 + 「其他」；详情面板最多显示四个分块 + 剩余空间
 - 费用按每条 assistant 消息累加：OpenCode 报告的 `cost > 0` 直接用；报告为 0 时用该消息模型的 `cost` 表按 token 折算（Go 订阅与自配价格的兜底），都没有就计 0
 - 当前供应商取自上下文窗口的模型（缺失时回退到最新一条 assistant 消息）；会话换模型后会重新刷新
+- 速率是生成速度，不是墙钟速度：只累计首 token 到流结束的耗时，不含工具执行和排队；轮次边界与内置一致（遇到 `user` / `synthetic` 或 `idle` 断开）
 
 **主题与配色**
 
@@ -168,6 +169,7 @@
 - OpenCode Go 费用是按模型单价折算的参考值，不等于订阅账单；月度订阅费本身不在面板里
 - Go 额度只展示 5 小时 / 本周 / 本月三档，暂不展示 Console workspace 的 budgets
 - 未登录 OpenCode Console 或额度接口失败时，只显示 Go 计价金额，不显示额度行
+- OpenCode 内置的 `debug.turn_tokens: "verbose"` 在浅色主题下会把 `tool-call` 行渲染成终端默认前景色（上游 bug，几乎看不清）；建议设为 `true`，展开的每步表格仍保留，并改用主题的 muted 颜色
 
 ## 许可证
 

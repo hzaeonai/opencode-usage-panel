@@ -30,7 +30,7 @@ ITEMS = [("Shell 输出", "177.1k", "59%", 177.1), ("模型推理", "38.8k", "13
 USED = "299.4k"
 REMAIN = "700.6k"
 REMAIN_PCT = "70.1%"
-FOOTER_STATUS = "20轮/200步 · 29t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%"
+FOOTER_STATUS = "20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%"
 
 
 def esc(text: str) -> str:
@@ -188,7 +188,7 @@ def sidebar(theme, path):
         y += lh
         s.text(x, y, "周 剩 99% · 月 剩 100%", theme["muted"], size)
         y += lh
-        s.text(x, y, "20 轮 · 200 步 · 29 tok/s", theme["muted"], size)
+        s.text(x, y, "20 轮 · 200 步 · 162 tok/s", theme["muted"], size)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -314,7 +314,7 @@ def panel(theme, path):
         for line in ("新增输入 2.5m · 输出 185.9k · 推理 249.5k",
                      "缓存读 68.2m · 缓存写 0 · 未命中 10 次",
                      "缓存命中 96.5%（最近一次 99.8%）",
-                     "20 轮 · 200 步 · 28.7 tok/s",
+                     "20 轮 · 200 步 · 161.6 tok/s",
                      "费用 $0.178（Go 计价） · 压缩 2 次 · 当前已压缩"):
             s.text(x, y, line, theme["muted"], size * 0.95)
             y += lh * 0.95
@@ -394,7 +394,7 @@ def hero(theme, path):
         s.text(sx + 264, ly, pct, theme["faint"], 13, 400, "end")
         ly += 19
     for line in ("剩余 700.6k · 70.1% 可用", "缓存命中 96.5% · 读 68.2m", "费用 $0.178 · Go 计价",
-                 "Go 额度 5h 剩 97%", "周 剩 99% · 月 剩 100%", "20 轮 · 200 步 · 29 tok/s"):
+                 "Go 额度 5h 剩 97%", "周 剩 99% · 月 剩 100%", "20 轮 · 200 步 · 162 tok/s"):
         s.text(sx, ly + 4, line, theme["muted"], 13)
         ly += 20
 

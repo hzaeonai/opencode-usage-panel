@@ -37,5 +37,5 @@
 <text x="195.4" y="432.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">费用 $0.178 · Go 计价</text>
 <text x="195.4" y="454.3" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">Go 额度 5h 剩 97%</text>
 <text x="195.4" y="475.7" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">周 剩 99% · 月 剩 100%</text>
-<text x="195.4" y="497.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">20 轮 · 200 步 · 29 tok/s</text>
+<text x="195.4" y="497.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">20 轮 · 200 步 · 162 tok/s</text>
 </svg>

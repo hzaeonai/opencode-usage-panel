@@ -211,6 +211,43 @@ const findModel = (models: any[], providerID?: string, modelID?: string) => {
   return models.find((model: any) => model?.providerID === providerID && (model?.id === modelID || model?.modelID === modelID))
 }
 
+// Same throughput the built-in message header shows: output + reasoning tokens of the
+// current turn divided by the summed generation window (firstToken -> streamed) per step.
+// It is a generation speed, not wall-clock: tool execution and queueing are excluded.
+const turnTps = (messages: any[]) => {
+  if (!Array.isArray(messages) || messages.length === 0) return undefined
+  let target = -1
+  for (let index = messages.length - 1; index >= 0; index -= 1) {
+    if (messages[index]?.type === "assistant") {
+      target = index
+      break
+    }
+  }
+  if (target < 0) return undefined
+  const legacy = !messages.some((message) => message?.type === "idle")
+  let boundary = -1
+  for (let index = target; index >= 0; index -= 1) {
+    const message = messages[index]
+    if (message?.type === "idle") break
+    if (message?.type !== "user" && message?.type !== "synthetic") continue
+    boundary = index
+    if (legacy) break
+  }
+  const steps = messages.slice(boundary + 1, target + 1).filter((message) => message?.type === "assistant")
+  if (steps.length === 0) return undefined
+  let tokens = 0
+  let milliseconds = 0
+  for (const message of steps) {
+    const time = message?.time ?? {}
+    if (!Number.isFinite(time.streamed)) return undefined
+    const started = Number.isFinite(time.firstToken) ? time.firstToken : time.created
+    milliseconds += Math.max(0, time.streamed - started)
+    tokens += (message?.tokens?.output ?? 0) + (message?.tokens?.reasoning ?? 0)
+  }
+  if (tokens <= 0 || milliseconds <= 0) return undefined
+  return tokens / (milliseconds / 1000)
+}
+
 // CJK glyphs occupy two terminal columns; pad by display width so columns stay aligned.
 const charWidth = (text: string) => {
   let width = 0
@@ -459,24 +496,7 @@ const buildSnapshot = (
   const steps = payload.steps ?? []
   const cache = payload.cache
 
-  const span = (message: any) => {
-    const time = message?.time ?? {}
-    if (Number.isFinite(time.created) && Number.isFinite(time.completed) && time.completed > time.created) {
-      return time.completed - time.created
-    }
-    if (Number.isFinite(time.firstToken) && Number.isFinite(time.streamed) && time.streamed > time.firstToken) {
-      return time.streamed - time.firstToken
-    }
-    return undefined
-  }
-  const timed = recent
-    .filter((message: any) => message?.type === "assistant" && Number.isFinite(message?.tokens?.output) && message.tokens.output > 0)
-    .map((message: any) => ({ output: message.tokens.output as number, ms: span(message) }))
-    .filter((entry: any) => entry.ms !== undefined)
-    .slice(0, 5)
-  const timedOutput = timed.reduce((sum: number, entry: any) => sum + entry.output, 0)
-  const timedMs = timed.reduce((sum: number, entry: any) => sum + entry.ms, 0)
-  const tps = timed.length > 0 && timedMs > 0 ? (timedOutput / timedMs) * 1000 : undefined
+  const tps = turnTps(recent)
 
   const prompts = steps.map((step) => Math.max(0, step.prompt ?? 0)).filter((value) => value > 0)
   const avgPrompt = prompts.length > 0 ? prompts.reduce((sum, value) => sum + value, 0) / prompts.length : 0
@@ -1088,7 +1108,7 @@ export default {
 
             <text fg={faint} wrapMode="none"> </text>
             <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入", width)}</text>
-            <text fg={faint} wrapMode="none">{clip("说明 · 速率 = 输出 token / 生成耗时", width)}</text>
+            <text fg={faint} wrapMode="none">{clip("说明 · 速率 = (输出+推理) / 生成耗时，与内置一致", width)}</text>
           </box>
         )
       },

@@ -51,8 +51,8 @@
 <text x="716.0" y="434.0" fill="#54545C" font-size="13" font-weight="400" text-anchor="start">费用 $0.178 · Go 计价</text>
 <text x="716.0" y="454.0" fill="#54545C" font-size="13" font-weight="400" text-anchor="start">Go 额度 5h 剩 97%</text>
 <text x="716.0" y="474.0" fill="#54545C" font-size="13" font-weight="400" text-anchor="start">周 剩 99% · 月 剩 100%</text>
-<text x="716.0" y="494.0" fill="#54545C" font-size="13" font-weight="400" text-anchor="start">20 轮 · 200 步 · 29 tok/s</text>
+<text x="716.0" y="494.0" fill="#54545C" font-size="13" font-weight="400" text-anchor="start">20 轮 · 200 步 · 162 tok/s</text>
 <line x1="24.0" y1="526.0" x2="1096.0" y2="526.0" stroke="#D9DAE0" stroke-width="1"/>
 <text x="64.0" y="554.0" fill="#85858C" font-size="13" font-weight="400" text-anchor="start">esc interrupt</text>
-<text x="1056.0" y="554.0" fill="#54545C" font-size="13.5" font-weight="400" text-anchor="end">20轮/200步 · 29t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%</text>
+<text x="1056.0" y="554.0" fill="#54545C" font-size="13.5" font-weight="400" text-anchor="end">20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%</text>
 </svg>
