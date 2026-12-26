@@ -1118,7 +1118,8 @@ export default {
             </box>
             <text fg={muted} wrapMode="none">{`${compact(data.used)} / ${compact(data.limit)} tokens`}</text>
             <text fg={faint} wrapMode="none"> </text>
-            {chartRows(data.spark, SIDEBAR_WIDTH, 3, { chart: palette(0), label: muted, axis: border })}
+            {chartRows(data.spark, SIDEBAR_WIDTH, 4, { chart: palette(0), label: muted, axis: border })}
+            <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
             {tiles.length > 0 ? (
               <>
@@ -1126,7 +1127,7 @@ export default {
                   {tiles.map((tile, index) =>
                     widths[index] > 0 ? (
                       <text fg={tile.color} wrapMode="none">
-                        {"█".repeat(widths[index])}
+                        {"▄".repeat(widths[index])}
                       </text>
                     ) : null,
                   )}
@@ -1168,8 +1169,8 @@ export default {
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
-                      <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text>
-                      <text fg={border} wrapMode="none">{"─".repeat(16 - cells)}</text>
+                      <text fg={fill} wrapMode="none">{"▄".repeat(cells)}</text>
+                      <text fg={border} wrapMode="none">{"▄".repeat(16 - cells)}</text>
                       <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
@@ -1313,8 +1314,8 @@ export default {
                     return (
                       <box flexDirection="row">
                         <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
-                        <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text>
-                        <text fg={border} wrapMode="none">{"─".repeat(barCells - cells)}</text>
+                        <text fg={fill} wrapMode="none">{"▄".repeat(cells)}</text>
+                        <text fg={border} wrapMode="none">{"▄".repeat(barCells - cells)}</text>
                         <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 25))}</text>
                       </box>
                     )

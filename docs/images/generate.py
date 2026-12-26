@@ -138,11 +138,11 @@ def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
     cw = size * 0.6
     label_w = label_cells * cw
     bar_w = bar_cells * cw
-    thickness = max(2.5, size * 0.2)
+    thickness = lh * 0.4
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        cy = y - size * 0.34
-        s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness / 2)
+        cy = y - size * 0.42
+        s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness * 0.22)
         if cells > 0:
             s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
         text = suffix if suffix else f"{pct}%"
@@ -171,25 +171,25 @@ def sidebar(theme, path):
         s.text(x, y, f"{USED} / 1m tokens", theme["muted"], size)
         y += lh * 1.15
 
-        chart_h = lh * 2.15
+        chart_h = lh * 2.95
         axis = 52
         s.text(x, y + lh * 0.12, HIGH, theme["muted"], size * 0.88)
         s.text(x, y + chart_h + lh * 0.12, LOW, theme["muted"], size * 0.88)
         s.line(x + axis - 8, y - lh * 0.35, x + axis - 8, y + chart_h + lh * 0.25, theme["border"])
         s.polyline(spark_points(x + axis, y - lh * 0.15, colw - axis - 2, chart_h + lh * 0.15, SPARK),
                    theme["ramp"][0], 2)
-        y += chart_h + lh * 0.92
+        y += chart_h + lh * 1.35
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
-        y += lh * 0.55
-        bar_h = 14
+        y += lh * 0.35
+        bar_h = lh * 0.4
         total = sum(item[3] for item in ITEMS)
         bx = x
         for i, item in enumerate(ITEMS):
             seg = colw * item[3] / total
-            s.rect(bx, y, seg, bar_h, theme["ramp"][i])
+            s.rect(bx, y, seg, bar_h, theme["ramp"][i], bar_h * 0.22)
             bx += seg
-        y += bar_h + lh * 0.62
+        y += bar_h + lh * 0.82
 
         cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
         cell_w = 12 * cw
@@ -204,7 +204,7 @@ def sidebar(theme, path):
                 s.text(cx + cell_w, y, cells[idx][1], theme["muted"], size, 400, "end")
             y += lh * 0.95
 
-        y += lh * 0.35
+        y += lh * 0.55
         y = quota_rows(s, x, y, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
                        theme, size, lh)
         return y
@@ -409,9 +409,9 @@ def hero(theme, path):
     total = sum(item[3] for item in ITEMS)
     for i, item in enumerate(ITEMS):
         seg = 320 * item[3] / total
-        s.rect(bx, by, seg, 15, theme["ramp"][i])
+        s.rect(bx, by, seg, 10, theme["ramp"][i], 2.5)
         bx += seg
-    ly = by + 38
+    ly = by + 32
     cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
     for row in range(2):
         for col in range(2):
