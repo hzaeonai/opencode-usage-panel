@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 397" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
-<rect x="0" y="0" width="660" height="397" rx="0" fill="#F1F2F4"/>
-<rect x="179.36" y="28" width="301.28" height="341.3684" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 400" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="660" height="400" rx="0" fill="#F1F2F4"/>
+<rect x="179.36" y="28" width="301.28" height="343.50680000000006" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
 <text x="195.4" y="57.2" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">上下文 </text>
 <text x="242.9" y="57.2" fill="#2E7D4F" font-size="13.2" font-weight="600" text-anchor="start">56.4%</text>
 <text x="290.4" y="57.2" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="start">· </text>
@@ -11,32 +11,32 @@
 <line x1="239.4" y1="95.7" x2="239.4" y2="171.6" stroke="#D9DAE0" stroke-width="1"/>
 <polyline points="250.4,163.3 265.3,160.2 280.3,153.5 295.2,157.1 310.2,147.7 325.1,134.5 340.1,123.5 355.0,129.0 369.9,122.9 384.9,116.7 399.8,110.6 414.8,113.7 429.7,107.3 444.7,104.8 459.6,103.0" fill="none" stroke="#7D3C5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="195.4" y="195.1" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">构成 · 已用 563.6k</text>
-<rect x="195.36" y="212.02280000000002" width="119.82864442867282" height="2.64" rx="1.32" fill="#7D3C5A"/>
-<rect x="315.18864442867283" y="212.02280000000002" width="81.7013484740951" height="2.64" rx="1.32" fill="#B65B3B"/>
-<rect x="396.8899929027679" y="212.02280000000002" width="39.46509581263306" height="2.64" rx="1.32" fill="#C9872A"/>
-<rect x="436.355088715401" y="212.02280000000002" width="28.284911284599" height="2.64" rx="1.32" fill="#D9B36C"/>
-<circle cx="199.9" cy="232.6" r="4" fill="#7D3C5A"/>
-<text x="209.4" y="236.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Shell</text>
-<text x="290.4" y="236.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">44%</text>
-<circle cx="318.7" cy="232.6" r="4" fill="#B65B3B"/>
-<text x="328.2" y="236.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">推理</text>
-<text x="409.2" y="236.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">30%</text>
-<circle cx="199.9" cy="252.9" r="4" fill="#C9872A"/>
-<text x="209.4" y="257.1" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">其他</text>
-<text x="290.4" y="257.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">15%</text>
-<circle cx="318.7" cy="252.9" r="4" fill="#D9B36C"/>
-<text x="328.2" y="257.1" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Code</text>
-<text x="409.2" y="257.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
-<text x="195.4" y="289.2" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="242.88" y="284.72839999999997" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
-<rect x="242.88" y="284.72839999999997" width="15.839999999999998" height="2.64" rx="1.32" fill="#7D3C5A"/>
-<text x="373.6" y="289.2" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">11%</text>
-<text x="195.4" y="310.6" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="242.88" y="306.1124" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
-<rect x="242.88" y="306.1124" width="55.43999999999999" height="2.64" rx="1.32" fill="#7D3C5A"/>
-<text x="373.6" y="310.6" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
-<text x="195.4" y="332.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="242.88" y="327.4964" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
-<rect x="242.88" y="327.4964" width="55.43999999999999" height="2.64" rx="1.32" fill="#7D3C5A"/>
-<text x="373.6" y="332.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">45%</text>
+<rect x="195.36" y="221.98880000000003" width="119.82864442867282" height="5.346" rx="1" fill="#7D3C5A"/>
+<rect x="315.18864442867283" y="221.98880000000003" width="81.7013484740951" height="5.346" rx="1" fill="#B65B3B"/>
+<rect x="396.8899929027679" y="221.98880000000003" width="39.46509581263306" height="5.346" rx="1" fill="#C9872A"/>
+<rect x="436.355088715401" y="221.98880000000003" width="28.284911284599" height="5.346" rx="1" fill="#D9B36C"/>
+<circle cx="199.9" cy="234.7" r="4" fill="#7D3C5A"/>
+<text x="209.4" y="239.0" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Shell</text>
+<text x="290.4" y="239.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">44%</text>
+<circle cx="318.7" cy="234.7" r="4" fill="#B65B3B"/>
+<text x="328.2" y="239.0" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">推理</text>
+<text x="409.2" y="239.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">30%</text>
+<circle cx="199.9" cy="255.1" r="4" fill="#C9872A"/>
+<text x="209.4" y="259.3" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">其他</text>
+<text x="290.4" y="259.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">15%</text>
+<circle cx="318.7" cy="255.1" r="4" fill="#D9B36C"/>
+<text x="328.2" y="259.3" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Code</text>
+<text x="409.2" y="259.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
+<text x="195.4" y="291.4" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
+<rect x="242.88" y="296.8328" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
+<rect x="242.88" y="296.8328" width="15.839999999999998" height="5.346" rx="1" fill="#7D3C5A"/>
+<text x="373.6" y="291.4" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">11%</text>
+<text x="195.4" y="312.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
+<rect x="242.88" y="318.21680000000003" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
+<rect x="242.88" y="318.21680000000003" width="55.43999999999999" height="5.346" rx="1" fill="#7D3C5A"/>
+<text x="373.6" y="312.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
+<text x="195.4" y="334.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
+<rect x="242.88" y="339.60080000000005" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
+<rect x="242.88" y="339.60080000000005" width="55.43999999999999" height="5.346" rx="1" fill="#7D3C5A"/>
+<text x="373.6" y="334.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">45%</text>
 </svg>

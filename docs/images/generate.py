@@ -134,17 +134,18 @@ def frame(s, x, y, w, h, theme):
 
 
 def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
-    """Draw slim progress lines: rows = (label, percent, filled cells, suffix)."""
+    """Draw quarter-height blocks sitting on the bottom of each line cell."""
     cw = size * 0.6
     label_w = label_cells * cw
     bar_w = bar_cells * cw
-    thickness = max(2.4, size * 0.2)
+    thickness = lh * 0.25
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        cy = y - size * 0.34
-        s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness * 0.22)
+        bottom = y + (lh - size * 0.8)
+        top = bottom - thickness
+        s.rect(x + label_w, top, bar_w, thickness, theme["border"], 1)
         if cells > 0:
-            s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
+            s.rect(x + label_w, top, bar_w * cells / bar_cells, thickness, theme["ramp"][0], 1)
         text = suffix if suffix else f"{pct}%"
         s.text(x + label_w + bar_w + 4, y, text, theme["muted"], size)
         y += lh
@@ -182,15 +183,15 @@ def sidebar(theme, path):
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
         row = y + lh
-        bar_h = max(2.4, size * 0.2)
-        bar_y = row - size * 0.34
+        bar_h = lh * 0.25
+        bar_y = row + (lh - size * 0.8) - bar_h
         total = sum(item[3] for item in ITEMS)
         bx = x
         for i, item in enumerate(ITEMS):
             seg = colw * item[3] / total
-            s.rect(bx, bar_y, seg, bar_h, theme["ramp"][i], bar_h / 2)
+            s.rect(bx, bar_y, seg, bar_h, theme["ramp"][i], 1)
             bx += seg
-        y = row + lh * 0.95
+        y = row + lh * 1.05
 
         cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
         cell_w = 12 * cw
@@ -229,7 +230,7 @@ def panel(theme, path):
     inner_w = 520
     canvas_w = 700
     lh = size * 1.58
-    wall = max(2.4, size * 0.2)
+    wall = lh * 0.25
 
     def body(s, x0, y0):
         x = x0 + pad
@@ -251,13 +252,13 @@ def panel(theme, path):
                       ("  56.4%", theme["green"], 600),
                       (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], size)
         row = y + lh * 0.95
-        gy = row - size * 0.34
+        gy = row + (lh - size * 0.8) - wall
         used = 0.564
         trigger = 0.85
-        s.rect(x, gy, w, wall, theme["border"], wall / 2)
-        s.rect(x, gy, w * used, wall, theme["ramp"][0], wall / 2)
-        s.line(x + w * trigger, gy - 5, x + w * trigger, gy + wall + 5, theme["ink"], 1.7)
-        y = row + lh * 0.95
+        s.rect(x, gy, w, wall, theme["border"], 1)
+        s.rect(x, gy, w * used, wall, theme["ramp"][0], 1)
+        s.line(x + w * trigger, gy - 4, x + w * trigger, gy + wall + 3, theme["ink"], 1.7)
+        y = row + lh * 1.06
         s.text(x, y, f"自动压缩线 850k · 剩余 {REMAIN}（{REMAIN_PCT}）", theme["muted"], size)
         y += lh * 1.25
 
@@ -406,9 +407,11 @@ def hero(theme, path):
     s.text(sx, by - 14, f"构成 · 已用 {USED}", theme["ink"], 14, 600)
     bx = sx
     total = sum(item[3] for item in ITEMS)
+    bar_h = 20 * 0.25
+    bar_y = by + (20 - 14 * 0.8) - bar_h
     for i, item in enumerate(ITEMS):
         seg = 320 * item[3] / total
-        s.rect(bx, by - 1, seg, 2.6, theme["ramp"][i])
+        s.rect(bx, bar_y, seg, bar_h, theme["ramp"][i], 1)
         bx += seg
     ly = by + 24
     cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]

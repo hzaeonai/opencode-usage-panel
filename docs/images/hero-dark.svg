@@ -25,10 +25,10 @@
 <line x1="770.0" y1="128.0" x2="770.0" y2="222.0" stroke="#323645" stroke-width="1"/>
 <polyline points="781.0,213.0 801.0,209.0 821.0,200.3 841.0,205.1 861.0,192.8 881.0,175.8 901.0,161.5 921.0,168.7 941.0,160.7 961.0,152.8 981.0,144.9 1001.0,148.9 1021.0,140.5 1041.0,137.4 1061.0,135.0" fill="none" stroke="#F1C97A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="716.0" y="242.0" fill="#E4E6EE" font-size="14" font-weight="600" text-anchor="start">构成 · 已用 563.6k</text>
-<rect x="716" y="255" width="142.39886444286728" height="2.6" rx="0" fill="#F1C97A"/>
-<rect x="858.3988644428673" y="255" width="97.0901348474095" height="2.6" rx="0" fill="#E3A458"/>
-<rect x="955.4889992902768" y="255" width="46.898509581263305" height="2.6" rx="0" fill="#D5856A"/>
-<rect x="1002.38750887154" y="255" width="33.6124911284599" height="2.6" rx="0" fill="#B2657C"/>
+<rect x="716" y="259.8" width="142.39886444286728" height="5.0" rx="1" fill="#F1C97A"/>
+<rect x="858.3988644428673" y="259.8" width="97.0901348474095" height="5.0" rx="1" fill="#E3A458"/>
+<rect x="955.4889992902768" y="259.8" width="46.898509581263305" height="5.0" rx="1" fill="#D5856A"/>
+<rect x="1002.38750887154" y="259.8" width="33.6124911284599" height="5.0" rx="1" fill="#B2657C"/>
 <circle cx="721.0" cy="275.0" r="3.8" fill="#F1C97A"/>
 <text x="731.0" y="280.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">Shell</text>
 <text x="800.0" y="280.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">44%</text>
@@ -42,16 +42,16 @@
 <text x="903.0" y="300.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">Code</text>
 <text x="972.0" y="300.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">11%</text>
 <text x="716.0" y="334.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="762.8" y="329.58" width="124.8" height="2.6" rx="0.5720000000000001" fill="#323645"/>
-<rect x="762.8" y="329.58" width="15.6" height="2.6" rx="1.3" fill="#F1C97A"/>
+<rect x="762.8" y="338.6" width="124.8" height="5.0" rx="1" fill="#323645"/>
+<rect x="762.8" y="338.6" width="15.6" height="5.0" rx="1" fill="#F1C97A"/>
 <text x="891.6" y="334.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">11%</text>
 <text x="716.0" y="354.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="762.8" y="349.58" width="124.8" height="2.6" rx="0.5720000000000001" fill="#323645"/>
-<rect x="762.8" y="349.58" width="54.6" height="2.6" rx="1.3" fill="#F1C97A"/>
+<rect x="762.8" y="358.6" width="124.8" height="5.0" rx="1" fill="#323645"/>
+<rect x="762.8" y="358.6" width="54.6" height="5.0" rx="1" fill="#F1C97A"/>
 <text x="891.6" y="354.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">44%</text>
 <text x="716.0" y="374.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="762.8" y="369.58" width="124.8" height="2.6" rx="0.5720000000000001" fill="#323645"/>
-<rect x="762.8" y="369.58" width="54.6" height="2.6" rx="1.3" fill="#F1C97A"/>
+<rect x="762.8" y="378.6" width="124.8" height="5.0" rx="1" fill="#323645"/>
+<rect x="762.8" y="378.6" width="54.6" height="5.0" rx="1" fill="#F1C97A"/>
 <text x="891.6" y="374.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">45%</text>
 <line x1="24.0" y1="466.0" x2="1096.0" y2="466.0" stroke="#323645" stroke-width="1"/>
 <text x="64.0" y="494.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="start">esc interrupt</text>

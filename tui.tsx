@@ -1122,7 +1122,7 @@ export default {
                   {tiles.map((tile, index) =>
                     widths[index] > 0 ? (
                       <text fg={tile.color} wrapMode="none">
-                        {"━".repeat(widths[index])}
+                        {"▂".repeat(widths[index])}
                       </text>
                     ) : null,
                   )}
@@ -1164,8 +1164,8 @@ export default {
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
-                      {cells > 0 ? <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text> : null}
-                      {16 - cells > 0 ? <text fg={border} wrapMode="none">{"━".repeat(16 - cells)}</text> : null}
+                      {cells > 0 ? <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text> : null}
+                      {16 - cells > 0 ? <text fg={border} wrapMode="none">{"▂".repeat(16 - cells)}</text> : null}
                       <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
@@ -1259,16 +1259,16 @@ export default {
               <text fg={status.fg} wrapMode="none">{`  ${formatPercent(data.pct)} · ${status.label}`}</text>
             </box>
             <box flexDirection="row">
-              {preFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"━".repeat(preFilled)}</text> : null}
+              {preFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"▂".repeat(preFilled)}</text> : null}
               {triggerAt >= 0 ? (
                 <>
-                  {preEmpty > 0 ? <text fg={border} wrapMode="none">{"━".repeat(preEmpty)}</text> : null}
+                  {preEmpty > 0 ? <text fg={border} wrapMode="none">{"▂".repeat(preEmpty)}</text> : null}
                   <text fg={base} wrapMode="none">{"|"}</text>
-                  {postFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"━".repeat(postFilled)}</text> : null}
-                  {postEmpty > 0 ? <text fg={border} wrapMode="none">{"━".repeat(postEmpty)}</text> : null}
+                  {postFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"▂".repeat(postFilled)}</text> : null}
+                  {postEmpty > 0 ? <text fg={border} wrapMode="none">{"▂".repeat(postEmpty)}</text> : null}
                 </>
               ) : postEmpty > 0 ? (
-                <text fg={border} wrapMode="none">{"━".repeat(postEmpty)}</text>
+                <text fg={border} wrapMode="none">{"▂".repeat(postEmpty)}</text>
               ) : null}
             </box>
             <text fg={muted} wrapMode="none">
@@ -1351,8 +1351,8 @@ export default {
                     return (
                       <box flexDirection="row">
                         <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
-                        {cells > 0 ? <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text> : null}
-                        {barCells - cells > 0 ? <text fg={border} wrapMode="none">{"━".repeat(barCells - cells)}</text> : null}
+                        {cells > 0 ? <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text> : null}
+                        {barCells - cells > 0 ? <text fg={border} wrapMode="none">{"▂".repeat(barCells - cells)}</text> : null}
                         <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 25))}</text>
                       </box>
                     )
