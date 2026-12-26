@@ -11,7 +11,7 @@
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-eab308?style=flat-square" alt="许可证 · MIT"></a>
   <img src="https://img.shields.io/badge/OpenCode-2.6%2B-3776ab?style=flat-square" alt="OpenCode 2.6+">
-  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.3.0-16a34a?style=flat-square" alt="版本 · 0.3.0">
+  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.3.1-16a34a?style=flat-square" alt="版本 · 0.3.1">
 </p>
 
 </div>
@@ -33,7 +33,7 @@
   <img src="docs/images/footer-light.svg" width="100%" alt="底栏状态行：23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · 上下文56.4%">
 </picture>
 
-**右侧边栏**（常驻，34 列）：占用百分比和健康状态、近 16 步上下文曲线、按 token 面积切分的占比条；使用 OpenCode Go 时用三条进度条显示官方 5 小时 / 周 / 月额度。
+**右侧边栏**（常驻，34 列）：只放核心信息——占用百分比与健康状态、近 16 步上下文曲线、2 行占比条和四项短图例（Shell / 推理 / 其他 / Code）；使用 OpenCode Go 时再加三条官方额度进度条。缓存明细、费用、轮次速率、剩余 token 等在底栏和 `/ctx` 里，侧栏只占约 15 行（Go）/ 11 行（非 Go），不挤占其他插件。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/sidebar-dark.svg">
@@ -83,7 +83,7 @@
 ## 亮点
 
 - 底栏一行：轮次/步数（全会话分页汇总，超过 200 条也不会截断）、速率（与内置消息头同口径）、输出 token、缓存命中、费用、上下文占比；没有费用时费用项不占位
-- 侧栏常驻：占用百分比与健康状态、近 16 步 Braille 折线、2 行高占比条 ＋ 对齐图例、OpenCode Go 官方 5h / 周 / 月三条额度进度条
+- 侧栏只保留核心：占用与健康状态、近 16 步折线、2 行高占比条 ＋ 四项短图例（`● Shell 42%` 两列两行）、Go 官方 5h / 周 / 月额度进度；其余明细交给底栏和 `/ctx`，不挤占 MCP / 插件列表
 - `/ctx` 详情面板：整窗面积构成（最大块在左、其余在右堆叠，含剩余空间）、上下文增长曲线、会话累计、OpenCode Go 三档额度进度、已用/剩余与重置时间
 - 费用只给非 Go 供应商：OpenCode Go 会话不显示、不估算费用；其他模型只有在 `opencode.json` 配了 `cost`（或内置目录已带价格）时才显示，没配就不出现费用项
 - 占比自洽：构成分桶是本地 tokenizer 估算，插件按实测上下文占用做归一，面积、百分比与总量一致且合计 100%
@@ -165,7 +165,7 @@
 
 **已知限制**
 
-- 侧栏内容可用宽度约 34 列，分桶较多时请开 `/ctx` 看完整构成
+- 侧栏固定约 34 列并只展示核心指标：占比条用短图例（Shell / 推理 / 其他 / Code）加百分比，完整分桶名称、token 数和剩余 token 看 `/ctx`
 - 窄终端会自动隐藏侧栏，此时只保留底栏
 - 依赖 OpenCode 2.6 的 context usage / usage limits 实验性接口与消息分页接口，仅在 2.6.7 实测验证；2.5.1 已升级，不再作为支持版本
 - 关掉内置 `prompt.footer` 后，OpenCode 自带的 `↓ 1 shell` 指示不再显示

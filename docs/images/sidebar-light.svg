@@ -1,74 +1,70 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 541" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
-<rect x="0" y="0" width="660" height="541" rx="0" fill="#F1F2F4"/>
-<rect x="179.36" y="28" width="301.28" height="485.1000800000001" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 373" width="100%" font-family='ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", monospace'>
+<rect x="0" y="0" width="660" height="373" rx="0" fill="#F1F2F4"/>
+<rect x="179.36" y="28" width="301.28" height="317.10976" rx="12" fill="#FAFAFB" stroke="#D9DAE0" stroke-width="1"/>
 <text x="195.4" y="57.2" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">上下文 </text>
 <text x="242.9" y="57.2" fill="#2E7D4F" font-size="13.2" font-weight="600" text-anchor="start">56.4%</text>
 <text x="290.4" y="57.2" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="start">· </text>
 <text x="306.2" y="57.2" fill="#2E7D4F" font-size="13.2" font-weight="600" text-anchor="start">健康</text>
 <text x="195.4" y="78.6" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">563.6k / 1m tokens</text>
-<text x="195.4" y="106.4" fill="#54545C" font-size="11.616" font-weight="400" text-anchor="start">563.4k</text>
-<text x="195.4" y="189.8" fill="#54545C" font-size="11.616" font-weight="400" text-anchor="start">543.7k</text>
-<line x1="239.4" y1="92.5" x2="239.4" y2="194.1" stroke="#D9DAE0" stroke-width="1"/>
-<polyline points="250.4,183.6 265.3,179.3 280.3,170.0 295.2,175.1 310.2,161.9 325.1,143.6 340.1,128.3 355.0,135.9 369.9,127.4 384.9,118.9 399.8,110.4 414.8,114.7 429.7,105.7 444.7,102.3 459.6,99.8" fill="none" stroke="#7D3C5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="195.4" y="213.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">近16步 · 高 563.4k 低 543.7k</text>
-<text x="195.4" y="239.0" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">构成 · 已用 563.6k</text>
-<rect x="195.36" y="259.2788" width="119.82864442867282" height="15" rx="0" fill="#7D3C5A"/>
-<rect x="315.18864442867283" y="259.2788" width="81.7013484740951" height="15" rx="0" fill="#B65B3B"/>
-<rect x="396.8899929027679" y="259.2788" width="39.46509581263306" height="15" rx="0" fill="#C9872A"/>
-<rect x="436.355088715401" y="259.2788" width="28.284911284599" height="15" rx="0" fill="#D9B36C"/>
-<circle cx="199.9" cy="294.6" r="4" fill="#7D3C5A"/>
-<text x="210.4" y="298.9" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Shell 输出</text>
-<text x="416.6" y="298.9" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">250.8k</text>
-<text x="464.6" y="298.9" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="end">44%</text>
-<circle cx="199.9" cy="315.6" r="4" fill="#B65B3B"/>
-<text x="210.4" y="319.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">模型推理</text>
-<text x="416.6" y="319.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">171k</text>
-<text x="464.6" y="319.8" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="end">30%</text>
-<circle cx="199.9" cy="336.6" r="4" fill="#C9872A"/>
-<text x="210.4" y="340.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">其他</text>
-<text x="416.6" y="340.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">82.6k</text>
-<text x="464.6" y="340.8" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="end">15%</text>
-<circle cx="199.9" cy="357.5" r="4" fill="#D9B36C"/>
-<text x="210.4" y="361.7" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Code Mode</text>
-<text x="416.6" y="361.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">59.2k</text>
-<text x="464.6" y="361.7" fill="#85858C" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
-<text x="195.4" y="382.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">剩余 436.4k · 43.6% 可用</text>
-<text x="195.4" y="411.6" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">缓存命中 96.9% · 读 132.9m</text>
-<text x="195.4" y="432.9" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="242.88" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="251.29999999999998" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="259.71999999999997" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="268.14" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="276.56" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="284.98" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="293.4" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="301.82" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="310.24" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="318.65999999999997" y="422.38808000000006" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<text x="331.1" y="432.9" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">9%</text>
-<text x="195.4" y="454.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="242.88" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="251.29999999999998" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="259.71999999999997" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="268.14" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="276.56" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="284.98" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="293.4" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="301.82" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="310.24" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="318.65999999999997" y="443.7720800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<text x="331.1" y="454.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">43%</text>
-<text x="195.4" y="475.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="242.88" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="251.29999999999998" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="259.71999999999997" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="268.14" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
-<rect x="276.56" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="284.98" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="293.4" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="301.82" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="310.24" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<rect x="318.65999999999997" y="465.1560800000001" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
-<text x="331.1" y="475.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
-<text x="195.4" y="497.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">23 轮 · 606 步 · 194 tok/s</text>
+<text x="195.4" y="105.7" fill="#54545C" font-size="11.616" font-weight="400" text-anchor="start">563.4k</text>
+<text x="195.4" y="151.7" fill="#54545C" font-size="11.616" font-weight="400" text-anchor="start">543.7k</text>
+<line x1="239.4" y1="95.7" x2="239.4" y2="154.5" stroke="#D9DAE0" stroke-width="1"/>
+<polyline points="250.4,146.2 265.3,144.0 280.3,139.1 295.2,141.8 310.2,135.0 325.1,125.5 340.1,117.7 355.0,121.6 369.9,117.2 384.9,112.8 399.8,108.4 414.8,110.6 429.7,106.0 444.7,104.3 459.6,103.0" fill="none" stroke="#7D3C5A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="195.4" y="168.8" fill="#26262B" font-size="13.2" font-weight="600" text-anchor="start">构成 · 已用 563.6k</text>
+<rect x="195.36" y="180.58568" width="119.82864442867282" height="10" rx="0" fill="#7D3C5A"/>
+<rect x="315.18864442867283" y="180.58568" width="81.7013484740951" height="10" rx="0" fill="#B65B3B"/>
+<rect x="396.8899929027679" y="180.58568" width="39.46509581263306" height="10" rx="0" fill="#C9872A"/>
+<rect x="436.355088715401" y="180.58568" width="28.284911284599" height="10" rx="0" fill="#D9B36C"/>
+<rect x="195.36" y="193.58568" width="119.82864442867282" height="10" rx="0" fill="#7D3C5A"/>
+<rect x="315.18864442867283" y="193.58568" width="81.7013484740951" height="10" rx="0" fill="#B65B3B"/>
+<rect x="396.8899929027679" y="193.58568" width="39.46509581263306" height="10" rx="0" fill="#C9872A"/>
+<rect x="436.355088715401" y="193.58568" width="28.284911284599" height="10" rx="0" fill="#D9B36C"/>
+<circle cx="199.9" cy="212.6" r="4" fill="#7D3C5A"/>
+<text x="209.4" y="216.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Shell</text>
+<text x="290.4" y="216.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">44%</text>
+<circle cx="318.7" cy="212.6" r="4" fill="#B65B3B"/>
+<text x="328.2" y="216.8" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">推理</text>
+<text x="409.2" y="216.8" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">30%</text>
+<circle cx="199.9" cy="232.9" r="4" fill="#C9872A"/>
+<text x="209.4" y="237.2" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">其他</text>
+<text x="290.4" y="237.2" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">15%</text>
+<circle cx="318.7" cy="232.9" r="4" fill="#D9B36C"/>
+<text x="328.2" y="237.2" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Code</text>
+<text x="409.2" y="237.2" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
+<text x="195.4" y="265.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
+<rect x="242.88" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="251.29999999999998" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="259.71999999999997" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="268.14" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="276.56" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="284.98" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="293.4" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="301.82" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="310.24" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="318.65999999999997" y="254.39776" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<text x="331.1" y="265.0" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">9%</text>
+<text x="195.4" y="286.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
+<rect x="242.88" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="251.29999999999998" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="259.71999999999997" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="268.14" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="276.56" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="284.98" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="293.4" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="301.82" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="310.24" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="318.65999999999997" y="275.78176" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<text x="331.1" y="286.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">43%</text>
+<text x="195.4" y="307.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
+<rect x="242.88" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="251.29999999999998" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="259.71999999999997" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="268.14" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#7D3C5A"/>
+<rect x="276.56" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="284.98" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="293.4" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="301.82" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="310.24" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<rect x="318.65999999999997" y="297.16576000000003" width="7.119999999999999" height="11.351999999999999" rx="1.5" fill="#D9DAE0"/>
+<text x="331.1" y="307.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
 </svg>

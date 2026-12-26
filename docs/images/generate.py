@@ -170,41 +170,43 @@ def sidebar(theme, path):
         s.text(x, y, f"{USED} / 1m tokens", theme["muted"], size)
         y += lh * 1.15
 
-        chart_h = lh * 3.9
+        chart_h = lh * 2.15
         axis = 52
-        s.text(x, y + lh * 0.15, HIGH, theme["muted"], size * 0.88)
-        s.text(x, y + chart_h + lh * 0.15, LOW, theme["muted"], size * 0.88)
-        s.line(x + axis - 8, y - lh * 0.5, x + axis - 8, y + chart_h + lh * 0.35, theme["border"])
-        s.polyline(spark_points(x + axis, y - lh * 0.3, colw - axis - 2, chart_h + lh * 0.3, SPARK),
+        s.text(x, y + lh * 0.12, HIGH, theme["muted"], size * 0.88)
+        s.text(x, y + chart_h + lh * 0.12, LOW, theme["muted"], size * 0.88)
+        s.line(x + axis - 8, y - lh * 0.35, x + axis - 8, y + chart_h + lh * 0.25, theme["border"])
+        s.polyline(spark_points(x + axis, y - lh * 0.15, colw - axis - 2, chart_h + lh * 0.15, SPARK),
                    theme["ramp"][0], 2)
-        y += chart_h + lh * 1.25
-        s.text(x, y, f"近16步 · 高 {HIGH} 低 {LOW}", theme["muted"], size)
-        y += lh * 1.2
+        y += chart_h + lh * 0.92
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
-        y += lh * 0.95
-        bar_h = 15
+        y += lh * 0.55
+        bar_h = 10
         total = sum(item[3] for item in ITEMS)
-        bx = x
-        for i, item in enumerate(ITEMS):
-            seg = colw * item[3] / total
-            s.rect(bx, y, seg, bar_h, theme["ramp"][i])
-            bx += seg
-        y += bar_h + lh * 1.15
+        for row in range(2):
+            bx = x
+            for i, item in enumerate(ITEMS):
+                seg = colw * item[3] / total
+                s.rect(bx, y + row * (bar_h + 3), seg, bar_h, theme["ramp"][i])
+                bx += seg
+        y += 2 * bar_h + 3 + lh * 0.62
 
-        for i, (name, val, pct, _) in enumerate(ITEMS):
-            s.circle(x + 4.5, y - size * 0.32, 4, theme["ramp"][i])
-            s.text(x + 15, y, name, theme["ink"], size)
-            s.text(right - 48, y, val, theme["muted"], size, 400, "end")
-            s.text(right, y, pct, theme["faint"], size, 400, "end")
-            y += lh * 0.98
-        s.text(x, y, f"剩余 {REMAIN} · {REMAIN_PCT} 可用", theme["muted"], size)
-        y += lh * 1.35
-        s.text(x, y, "缓存命中 96.9% · 读 132.9m", theme["muted"], size)
-        y += lh
+        cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
+        cell_w = 12 * cw
+        for row in range(2):
+            for col in range(2):
+                idx = row * 2 + col
+                if idx >= len(cells):
+                    continue
+                cx = x + col * (cell_w + 3 * cw)
+                s.circle(cx + 4.5, y - size * 0.32, 4, theme["ramp"][idx])
+                s.text(cx + 14, y, cells[idx][0], theme["ink"], size)
+                s.text(cx + cell_w, y, cells[idx][1], theme["muted"], size, 400, "end")
+            y += lh * 0.95
+
+        y += lh * 0.35
         y = quota_rows(s, x, y, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
                        theme, size, lh)
-        s.text(x, y, "23 轮 · 606 步 · 194 tok/s", theme["muted"], size)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -369,7 +371,7 @@ def panel(theme, path):
 
 
 def hero(theme, path):
-    w, h = 1120, 600
+    w, h = 1120, 540
     s = SVG(w, h)
     s.rect(0, 0, w, h, theme["bg"])
     pad = 24
@@ -401,9 +403,7 @@ def hero(theme, path):
     s.text(sx, ctop + ch, LOW, theme["muted"], 12.5)
     s.line(sx + 54, ctop - 4, sx + 54, ctop + ch + 6, theme["border"])
     s.polyline(spark_points(sx + 62, ctop, 286, ch, SPARK), theme["ramp"][0], 2.4)
-    s.text(sx, ctop + ch + 28, f"近16步 · 高 {HIGH} 低 {LOW}", theme["muted"], 12.5)
-
-    by = ctop + ch + 60
+    by = ctop + ch + 40
     s.text(sx, by - 14, f"构成 · 已用 {USED}", theme["ink"], 14, 600)
     bx = sx
     total = sum(item[3] for item in ITEMS)
@@ -412,19 +412,18 @@ def hero(theme, path):
         s.rect(bx, by, seg, 15, theme["ramp"][i])
         bx += seg
     ly = by + 38
-    for i, (name, val, pct, _) in enumerate(ITEMS):
-        s.circle(sx + 5, ly - 5, 3.8, theme["ramp"][i])
-        s.text(sx + 15, ly, name, theme["ink"], 13)
-        s.text(sx + 196, ly, val, theme["muted"], 13, 400, "end")
-        s.text(sx + 264, ly, pct, theme["faint"], 13, 400, "end")
-        ly += 19
-    for line in ("剩余 436.4k · 43.6% 可用", "缓存命中 96.9% · 读 132.9m"):
-        s.text(sx, ly + 4, line, theme["muted"], 13)
-        ly += 20
-    ly = quota_rows(s, sx, ly + 4, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
+    cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
+    for row in range(2):
+        for col in range(2):
+            idx = row * 2 + col
+            cx = sx + col * 172
+            cy = ly + row * 20
+            s.circle(cx + 5, cy - 5, 3.8, theme["ramp"][idx])
+            s.text(cx + 15, cy, cells[idx][0], theme["ink"], 13)
+            s.text(cx + 84, cy, cells[idx][1], theme["muted"], 13, 400, "end")
+    ly += 54
+    ly = quota_rows(s, sx, ly, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
                     theme, 13, 20)
-    s.text(sx, ly + 4, "23 轮 · 606 步 · 194 tok/s", theme["muted"], 13)
-    ly += 20
 
     fy = h - pad - 30
     s.line(pad, fy - 20, w - pad, fy - 20, theme["border"])

@@ -1099,12 +1099,13 @@ export default {
         const shown = sorted.slice(0, 3)
         const shownSum = shown.reduce((sum, bucket) => sum + bucket.tokens, 0)
         const rest = sorted.length > 3 ? Math.max(0, data.used - shownSum) : 0
-        const remaining = Math.max(0, data.limit - data.used)
-        const high = data.spark.length > 0 ? Math.max(...data.spark) : 0
-        const low = data.spark.length > 0 ? Math.min(...data.spark) : 0
         const rawTiles = [
-          ...shown.map((bucket) => ({ label: BUCKET_LABELS[bucket.id] ?? bucket.id, value: bucket.tokens })),
-          ...(rest > 1 ? [{ label: "其他", value: rest }] : []),
+          ...shown.map((bucket) => ({
+            label: BUCKET_LABELS[bucket.id] ?? bucket.id,
+            short: BUCKET_SHORT[bucket.id] ?? bucket.id,
+            value: bucket.tokens,
+          })),
+          ...(rest > 1 ? [{ label: "其他", short: "其他", value: rest }] : []),
         ].sort((a, b) => b.value - a.value)
         const tiles = rawTiles.map((tile, index) => ({ ...tile, color: palette(index) }))
         const widths = allocateWidths(tiles.map((tile) => tile.value), SIDEBAR_WIDTH)
@@ -1117,9 +1118,7 @@ export default {
             </box>
             <text fg={muted} wrapMode="none">{`${compact(data.used)} / ${compact(data.limit)} tokens`}</text>
             <text fg={faint} wrapMode="none"> </text>
-            {chartRows(data.spark, SIDEBAR_WIDTH, 4, { chart: palette(0), label: muted, axis: border })}
-            <text fg={faint} wrapMode="none">{clip(`近${data.spark.length}步 · 高 ${compact(high)} 低 ${compact(low)}`, SIDEBAR_WIDTH)}</text>
-            <text fg={faint} wrapMode="none"> </text>
+            {chartRows(data.spark, SIDEBAR_WIDTH, 3, { chart: palette(0), label: muted, axis: border })}
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
             {tiles.length > 0 ? (
               <>
@@ -1134,26 +1133,33 @@ export default {
                     )}
                   </box>
                 ))}
-                {tiles.map((tile, index) => (
-                  <box flexDirection="row">
-                    <text fg={tile.color} wrapMode="none">{"● "}</text>
-                    <text fg={base} wrapMode="none">{padRight(clip(tile.label, 11), 11)}</text>
-                    <text fg={muted} wrapMode="none">{padLeft(compact(tile.value), 6)}</text>
-                    <text fg={faint} wrapMode="none">{padLeft(`${shares[index]}%`, 5)}</text>
-                  </box>
-                ))}
+                {[0, 1].map((row) => {
+                  const pair = tiles.slice(row * 2, row * 2 + 2)
+                  if (pair.length === 0) return null
+                  return (
+                    <box flexDirection="row">
+                      {pair.map((tile, col) => {
+                        const index = row * 2 + col
+                        return (
+                          <>
+                            {col > 0 ? <text fg={faint} wrapMode="none">{"   "}</text> : null}
+                            <text fg={tile.color} wrapMode="none">{"● "}</text>
+                            <text fg={base} wrapMode="none">{padRight(clip(tile.short, 6), 6)}</text>
+                            <text fg={muted} wrapMode="none">{padLeft(`${shares[index]}%`, 4)}</text>
+                          </>
+                        )
+                      })}
+                    </box>
+                  )
+                })}
               </>
             ) : (
               <text fg={faint} wrapMode="none">{"暂无构成数据"}</text>
             )}
-            <text fg={muted} wrapMode="none">{clip(`剩余 ${compact(remaining)} · ${formatPercent(ratio(remaining, data.limit) * 100)} 可用`, SIDEBAR_WIDTH)}</text>
-            <text fg={faint} wrapMode="none"> </text>
-            <text fg={muted} wrapMode="none">{clip(`缓存命中 ${formatPercent(data.cacheSessionPct)} · 读 ${compact(data.cacheRead)}`, SIDEBAR_WIDTH)}</text>
-            {data.showCost ? (
-              <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}`, SIDEBAR_WIDTH)}</text>
-            ) : null}
-            {data.isGo && data.go?.go
-              ? ([
+            {data.isGo && data.go?.go ? (
+              <>
+                <text fg={faint} wrapMode="none"> </text>
+                {([
                   ["Go 5h ", data.go.go.rolling],
                   ["Go 周 ", data.go.go.weekly],
                   ["Go 月 ", data.go.go.monthly],
@@ -1169,9 +1175,9 @@ export default {
                       <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
-                })
-              : null}
-            <text fg={muted} wrapMode="none">{clip(`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(0)} tok/s` : "—"}`, SIDEBAR_WIDTH)}</text>
+                })}
+              </>
+            ) : null}
           </box>
         )
       },
