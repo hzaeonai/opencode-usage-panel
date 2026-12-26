@@ -306,11 +306,6 @@ const clip = (text: string, width: number) => {
   return `${out}…`
 }
 
-const fillBar = (value: number, max: number, width: number) => {
-  const filled = Math.max(0, Math.min(width, Math.round(ratio(value, max) * width)))
-  return { filled, head: "█".repeat(filled), tail: "░".repeat(Math.max(0, width - filled)) }
-}
-
 /**
  * Braille line chart: 2x4 dots per cell, lines drawn with Bresenham so the result is a
  * crisp polyline instead of block columns.
@@ -1127,7 +1122,7 @@ export default {
                   {tiles.map((tile, index) =>
                     widths[index] > 0 ? (
                       <text fg={tile.color} wrapMode="none">
-                        {"▂".repeat(widths[index])}
+                        {"━".repeat(widths[index])}
                       </text>
                     ) : null,
                   )}
@@ -1169,8 +1164,8 @@ export default {
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
-                      <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text>
-                      <text fg={border} wrapMode="none">{"▂".repeat(16 - cells)}</text>
+                      {cells > 0 ? <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text> : null}
+                      {16 - cells > 0 ? <text fg={border} wrapMode="none">{"━".repeat(16 - cells)}</text> : null}
                       <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
@@ -1193,19 +1188,16 @@ export default {
         const status = health(data)
         const remaining = Math.max(0, data.limit - data.used)
         const barWidth = width - 8
-        const main = fillBar(data.used, data.limit, barWidth)
-        const triggerAt = data.trigger ? Math.max(0, Math.min(barWidth, Math.round(ratio(data.trigger, data.limit) * barWidth))) : -1
+        const filled = Math.max(0, Math.min(barWidth, Math.round(ratio(data.used, data.limit) * barWidth)))
+        const triggerAt = data.trigger ? Math.max(0, Math.min(barWidth - 1, Math.round(ratio(data.trigger, data.limit) * barWidth))) : -1
+        const preFilled = triggerAt >= 0 ? Math.min(filled, triggerAt) : filled
+        const preEmpty = triggerAt >= 0 ? Math.max(0, triggerAt - filled) : 0
+        const postFilled = triggerAt >= 0 ? Math.max(0, filled - triggerAt - 1) : 0
+        const postEmpty = triggerAt >= 0 ? Math.max(0, barWidth - triggerAt - 1 - postFilled) : Math.max(0, barWidth - filled)
         const sorted = composition(data)
-        const high = data.spark.length > 0 ? Math.max(...data.spark) : 0
-        const low = data.spark.length > 0 ? Math.min(...data.spark) : 0
         const divider = "─".repeat(width)
 
-        // Treemap covers the whole window: the used share is split by bucket (top three
-        // plus one aggregate) and the rest of the row stays as unused space.
-        const mapWidth = width
-        const mapHeight = 12
-        const usedWidth = Math.max(1, Math.min(width - 1, Math.round((width - 1) * ratio(data.used, Math.max(1, data.limit)))))
-        const asideWidth = width - usedWidth - 1
+        // Composition: bucket values are estimates, scaled to the measured `used`.
         const top = sorted.slice(0, 3)
         const rest = sorted.slice(3).reduce((sum, bucket) => sum + bucket.tokens, 0)
         const rawTiles = [
@@ -1226,6 +1218,31 @@ export default {
           ...ordered.map((tile) => ({ label: tile.label, value: compact(tile.value), color: tile.color })),
           { label: "剩余", value: compact(remaining), color: faint },
         ]
+        const sideLayout = width >= 72
+        const listWidth = 26
+        const mapWidth = sideLayout ? width - listWidth - 2 : width
+        const mapHeight = 9
+        const usedWidth = Math.max(1, Math.min(mapWidth - 1, Math.round((mapWidth - 1) * ratio(data.used, Math.max(1, data.limit)))))
+        const asideWidth = mapWidth - usedWidth - 1
+        const asideSub = compact(remaining)
+        const list = ordered.length > 0 ? (
+          <box flexDirection="column">
+            {ordered.map((tile, index) => (
+              <box flexDirection="row">
+                <text fg={tile.color} wrapMode="none">{"● "}</text>
+                <text fg={base} wrapMode="none">{padRight(clip(tile.label, 10), 10)}</text>
+                <text fg={muted} wrapMode="none">{padLeft(compact(tile.value), 8)}</text>
+                <text fg={muted} wrapMode="none">{padLeft(`${tileShares[index]}%`, 5)}</text>
+              </box>
+            ))}
+            <box flexDirection="row">
+              <text fg={faint} wrapMode="none">{"● "}</text>
+              <text fg={muted} wrapMode="none">{padRight("剩余", 10)}</text>
+              <text fg={muted} wrapMode="none">{padLeft(compact(remaining), 8)}</text>
+              <text fg={muted} wrapMode="none">{padLeft(`${Math.round(ratio(remaining, data.limit) * 100)}%`, 5)}</text>
+            </box>
+          </box>
+        ) : null
         return (
           <box flexDirection="column" flexShrink={0}>
             <box flexDirection="row">
@@ -1242,32 +1259,52 @@ export default {
               <text fg={status.fg} wrapMode="none">{`  ${formatPercent(data.pct)} · ${status.label}`}</text>
             </box>
             <box flexDirection="row">
-              <text fg={palette(0)} wrapMode="none">{triggerAt > 0 ? main.head.slice(0, triggerAt) : main.head}</text>
-              {triggerAt > 0 ? <text fg={base} wrapMode="none">{"│"}</text> : null}
-              <text fg={faint} wrapMode="none">{triggerAt > 0 ? main.tail.slice(1) : main.tail}</text>
+              {preFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"━".repeat(preFilled)}</text> : null}
+              {triggerAt >= 0 ? (
+                <>
+                  {preEmpty > 0 ? <text fg={border} wrapMode="none">{"━".repeat(preEmpty)}</text> : null}
+                  <text fg={base} wrapMode="none">{"|"}</text>
+                  {postFilled > 0 ? <text fg={palette(0)} wrapMode="none">{"━".repeat(postFilled)}</text> : null}
+                  {postEmpty > 0 ? <text fg={border} wrapMode="none">{"━".repeat(postEmpty)}</text> : null}
+                </>
+              ) : postEmpty > 0 ? (
+                <text fg={border} wrapMode="none">{"━".repeat(postEmpty)}</text>
+              ) : null}
             </box>
             <text fg={muted} wrapMode="none">
               {clip(`自动压缩线 ${data.trigger ? compact(data.trigger) : "—"} · 剩余 ${compact(remaining)}（${formatPercent(ratio(remaining, data.limit) * 100)}）`, width)}
             </text>
 
+            <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{`上下文增长 · 近 ${data.spark.length} 步`}</text>
             <text fg={faint} wrapMode="none">{clip(`每步 = 该步实际发出的提示词 token`, width)}</text>
             {chartRows(data.spark, width, 4, { chart: palette(0), label: muted, axis: border })}
-            <text fg={faint} wrapMode="none">{clip(`高 ${compact(high)} · 低 ${compact(low)}`, width)}</text>
 
             <text fg={border} wrapMode="none">{divider}</text>
             <text fg={base} wrapMode="none">{`窗口构成 · ${compact(data.limit)} tokens`}</text>
             <text fg={faint} wrapMode="none">{clip(`面积 = token 数，灰色为未使用空间`, width)}</text>
             {ordered.length > 0 ? (
-              treemap(ordered, mapWidth, mapHeight, {
-                asideWidth,
-                asideLabel: "剩余空间",
-                asideSub: `${compact(remaining)} · ${formatPercent(ratio(remaining, data.limit) * 100)} 可用`,
-              })
+              sideLayout ? (
+                <box flexDirection="row">
+                  <box flexDirection="column">
+                    {treemap(ordered, mapWidth, mapHeight, { asideWidth })}
+                  </box>
+                  <text fg={border} wrapMode="none">{"| "}</text>
+                  <box flexDirection="column">{list}</box>
+                </box>
+              ) : (
+                <>
+                  {treemap(ordered, mapWidth, mapHeight, {
+                    asideWidth,
+                    asideLabel: "剩余",
+                    asideSub,
+                  })}
+                  {legend(chips, width)}
+                </>
+              )
             ) : (
               <text fg={faint} wrapMode="none">{"暂无构成数据"}</text>
             )}
-            {legend(chips, width)}
 
             <text fg={border} wrapMode="none">{divider}</text>
             <text fg={base} wrapMode="none">{"本次会话累计"}</text>
@@ -1314,8 +1351,8 @@ export default {
                     return (
                       <box flexDirection="row">
                         <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
-                        <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text>
-                        <text fg={border} wrapMode="none">{"▂".repeat(barCells - cells)}</text>
+                        {cells > 0 ? <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text> : null}
+                        {barCells - cells > 0 ? <text fg={border} wrapMode="none">{"━".repeat(barCells - cells)}</text> : null}
                         <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 25))}</text>
                       </box>
                     )
@@ -1326,6 +1363,7 @@ export default {
               </>
             ) : null}
 
+            <text fg={faint} wrapMode="none"> </text>
             <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", width)}</text>
             <text fg={faint} wrapMode="none">{clip("说明 · 速率 = (输出+推理) / 生成耗时（不含工具时间）", width)}</text>
           </box>

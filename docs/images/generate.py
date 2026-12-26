@@ -138,10 +138,10 @@ def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
     cw = size * 0.6
     label_w = label_cells * cw
     bar_w = bar_cells * cw
-    thickness = lh * 0.22
+    thickness = max(2.4, size * 0.2)
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        cy = y - size * 0.08
+        cy = y - size * 0.34
         s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness * 0.22)
         if cells > 0:
             s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
@@ -181,15 +181,16 @@ def sidebar(theme, path):
         y += chart_h + lh * 1.35
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
-        y += lh * 0.35
-        bar_h = lh * 0.22
+        row = y + lh
+        bar_h = max(2.4, size * 0.2)
+        bar_y = row - size * 0.34
         total = sum(item[3] for item in ITEMS)
         bx = x
         for i, item in enumerate(ITEMS):
             seg = colw * item[3] / total
-            s.rect(bx, y, seg, bar_h, theme["ramp"][i], bar_h * 0.22)
+            s.rect(bx, bar_y, seg, bar_h, theme["ramp"][i], bar_h / 2)
             bx += seg
-        y += bar_h + lh * 0.82
+        y = row + lh * 0.95
 
         cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
         cell_w = 12 * cw
@@ -228,6 +229,7 @@ def panel(theme, path):
     inner_w = 520
     canvas_w = 700
     lh = size * 1.58
+    wall = max(2.4, size * 0.2)
 
     def body(s, x0, y0):
         x = x0 + pad
@@ -248,15 +250,14 @@ def panel(theme, path):
                       (" / 1,000,000", theme["muted"], 400),
                       ("  56.4%", theme["green"], 600),
                       (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], size)
-        y += lh * 1.1
-        bar_h = 14
+        row = y + lh * 0.95
+        gy = row - size * 0.34
         used = 0.564
         trigger = 0.85
-        s.rect(x, y, w * used, bar_h, theme["ramp"][0])
-        s.rect(x + w * used, y, w * (trigger - used), bar_h, theme["empty"])
-        s.rect(x + w * trigger, y, w * (1 - trigger), bar_h, tint(theme["empty"], theme["bg"], 0.5))
-        s.line(x + w * used, y - 3, x + w * used, y + bar_h + 3, theme["ink"], 1.8)
-        y += bar_h + lh * 1.05
+        s.rect(x, gy, w, wall, theme["border"], wall / 2)
+        s.rect(x, gy, w * used, wall, theme["ramp"][0], wall / 2)
+        s.line(x + w * trigger, gy - 5, x + w * trigger, gy + wall + 5, theme["ink"], 1.7)
+        y = row + lh * 0.95
         s.text(x, y, f"自动压缩线 850k · 剩余 {REMAIN}（{REMAIN_PCT}）", theme["muted"], size)
         y += lh * 1.25
 
@@ -264,16 +265,14 @@ def panel(theme, path):
         y += lh
         s.text(x, y, "每步 = 该步实际发出的提示词 token", theme["faint"], size * 0.92)
         y += lh * 1.1
-        chart_h = lh * 2.7
+        chart_h = lh * 2.9
         axis = 52
         s.text(x, y + lh * 0.15, HIGH, theme["muted"], size * 0.88)
         s.text(x, y + chart_h + lh * 0.15, LOW, theme["muted"], size * 0.88)
         s.line(x + axis - 8, y - lh * 0.45, x + axis - 8, y + chart_h + lh * 0.3, theme["border"])
         s.polyline(spark_points(x + axis, y - lh * 0.2, w - axis, chart_h + lh * 0.2, SPARK),
                    theme["ramp"][0], 2)
-        y += chart_h + lh * 1.0
-        s.text(x, y, f"高 {HIGH} · 低 {LOW}", theme["muted"], size)
-        y += lh * 1.1
+        y += chart_h + lh * 1.15
         s.line(x, y, right, y, theme["border"])
         y += lh * 0.95
 
@@ -282,12 +281,14 @@ def panel(theme, path):
         s.text(x, y, "面积 = token 数，灰色为未使用空间", theme["faint"], size * 0.92)
         y += lh * 1.15
 
-        # Treemap mirrors the TUI: used share on the left (largest tile left, rest stacked),
-        # remaining space on the right.
-        map_h = lh * 5.8
+        # Side-by-side composition: treemap on the left, token/percent list on the right.
+        map_w = w * 0.64
+        list_x = x + map_w + 16
+        list_w = right - list_x
+        map_h = lh * 5.3
         gap = 4
-        used_w = w * 0.564
-        aside_w = w - used_w - gap
+        used_w = map_w * used
+        aside_w = map_w - used_w - gap
         s.rect(x + used_w, y, aside_w, map_h, theme["empty"], 4)
         s.raw(
             f'<pattern id="dots{id(theme)}" width="15" height="15" patternUnits="userSpaceOnUse">'
@@ -295,13 +296,11 @@ def panel(theme, path):
             f'<circle cx="11" cy="11" r="1.15" fill="{theme["dot"]}"/></pattern>'
         )
         s.rect(x + used_w + 7, y + 7, aside_w - 14, map_h - 14, f'url(#dots{id(theme)})')
-        s.text(x + used_w + 10, y + lh * 0.95, "剩余空间", theme["muted"], size)
-        s.text(x + used_w + 10, y + lh * 1.8, f"{REMAIN} · {REMAIN_PCT}", theme["faint"], size * 0.9)
 
         left_w = used_w * 0.445
         s.rect(x, y, left_w - gap, map_h - gap, tint(theme["bg"], theme["ramp"][0], 0.22), 4)
-        s.text(x + 7, y + lh * 0.92, "Shell 输出", tint(theme["ramp"][0], theme["ink"], 0.75), size)
-        s.text(x + 7, y + lh * 1.75, "250.8k 44%", tint(theme["ramp"][0], theme["ink"], 0.6), size * 0.9)
+        s.text(x + 6, y + lh * 0.85, "Shell 输出", tint(theme["ramp"][0], theme["ink"], 0.75), size * 0.9)
+        s.text(x + 6, y + lh * 1.6, "250.8k 44%", tint(theme["ramp"][0], theme["ink"], 0.6), size * 0.82)
 
         rx = x + left_w
         rw = used_w - left_w
@@ -309,28 +308,28 @@ def panel(theme, path):
         h1 = map_h * 171 / rest_total
         h2 = map_h * 82.6 / rest_total
         s.rect(rx, y, rw - gap, h1 - gap, tint(theme["bg"], theme["ramp"][1], 0.22), 4)
-        s.text(rx + 7, y + lh * 0.85, "模型推理", tint(theme["ramp"][1], theme["ink"], 0.75), size * 0.96)
-        s.text(rx + 7, y + lh * 1.58, "171k 30%", tint(theme["ramp"][1], theme["ink"], 0.6), size * 0.86)
+        s.text(rx + 6, y + lh * 0.78, "模型推理", tint(theme["ramp"][1], theme["ink"], 0.75), size * 0.86)
+        s.text(rx + 6, y + lh * 1.5, "171k 30%", tint(theme["ramp"][1], theme["ink"], 0.6), size * 0.78)
         s.rect(rx, y + h1, rw - gap, h2 - gap, tint(theme["bg"], theme["ramp"][2], 0.22), 4)
-        s.text(rx + 7, y + h1 + lh * 0.62, "其他", tint(theme["ramp"][2], theme["ink"], 0.75), size * 0.88)
-        s.text(rx + 7, y + h1 + lh * 1.2, "82.6k 15%", tint(theme["ramp"][2], theme["ink"], 0.6), size * 0.8)
+        s.text(rx + 6, y + h1 + lh * 0.6, "其他", tint(theme["ramp"][2], theme["ink"], 0.75), size * 0.8)
+        s.text(rx + 6, y + h1 + lh * 1.15, "82.6k 15%", tint(theme["ramp"][2], theme["ink"], 0.6), size * 0.74)
         h3 = map_h - h1 - h2
         s.rect(rx, y + h1 + h2, rw - gap, h3 - gap, tint(theme["bg"], theme["ramp"][3], 0.22), 4)
-        s.text(rx + 7, y + h1 + h2 + (h3 - gap) / 2 + 4, "Code Mode  59.2k 11%",
-               tint(theme["ramp"][3], theme["ink"], 0.75), size * 0.8)
-        y += map_h + lh * 1.05
+        s.text(rx + 6, y + h1 + h2 + (h3 - gap) / 2 + 4, "Code Mode",
+               tint(theme["ramp"][3], theme["ink"], 0.75), size * 0.72)
 
-        items = [("Shell 输出", "250.8k", 0), ("模型推理", "171k", 1),
-                 ("其他", "82.6k", 2), ("Code Mode", "59.2k", 3), ("剩余", "436.4k", None)]
-        col = w / 2
-        for idx, (name, val, ci) in enumerate(items):
-            cx = x + (idx % 2) * col
-            cy = y + (idx // 2) * lh * 0.95
+        items = [("Shell 输出", "250.8k", "44%", 0), ("模型推理", "171k", "30%", 1),
+                 ("其他", "82.6k", "15%", 2), ("Code Mode", "59.2k", "11%", 3),
+                 ("剩余", "436.4k", "44%", None)]
+        row = y + lh * 0.85
+        for name, val, pct, ci in items:
             fill = theme["dot"] if ci is None else theme["ramp"][ci]
-            s.circle(cx + 4, cy - size * 0.32, 3.8, fill)
-            s.text(cx + 13, cy, name, theme["ink"], size * 0.9)
-            s.text(cx + col - 12, cy, val, theme["muted"], size * 0.9, 400, "end")
-        y += lh * 2.9
+            s.circle(list_x + 4, row - size * 0.3, 3.6, fill)
+            s.text(list_x + 13, row, name, theme["ink"], size * 0.86)
+            s.text(list_x + list_w - 38, row, val, theme["muted"], size * 0.86, 400, "end")
+            s.text(list_x + list_w, row, pct, theme["muted"], size * 0.86, 400, "end")
+            row += lh * 0.92
+        y += map_h + lh * 1.05
         s.line(x, y, right, y, theme["border"])
         y += lh * 0.95
 
@@ -409,9 +408,9 @@ def hero(theme, path):
     total = sum(item[3] for item in ITEMS)
     for i, item in enumerate(ITEMS):
         seg = 320 * item[3] / total
-        s.rect(bx, by, seg, 6, theme["ramp"][i], 2)
+        s.rect(bx, by - 1, seg, 2.6, theme["ramp"][i])
         bx += seg
-    ly = by + 32
+    ly = by + 24
     cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
     for row in range(2):
         for col in range(2):

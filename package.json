@@ -1,6 +1,6 @@
 {
   "name": "opencode-usage-panel",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "description": "OpenCode TUI usage panel: context window, cache hit, cost, rounds/steps, right-side detail panel",
   "private": true,
   "type": "module",
