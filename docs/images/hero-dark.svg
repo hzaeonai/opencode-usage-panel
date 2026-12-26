@@ -16,43 +16,43 @@
 <text x="80.0" y="299.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="start">Esc 关闭</text>
 <line x1="694.0" y1="68.0" x2="694.0" y2="530.0" stroke="#323645" stroke-width="1"/>
 <text x="716.0" y="88.0" fill="#E4E6EE" font-size="15" font-weight="600" text-anchor="start">上下文 </text>
-<text x="770.0" y="88.0" fill="#7FD6A0" font-size="15" font-weight="600" text-anchor="start">29.9%</text>
+<text x="770.0" y="88.0" fill="#7FD6A0" font-size="15" font-weight="600" text-anchor="start">56.4%</text>
 <text x="824.0" y="88.0" fill="#767D90" font-size="15" font-weight="400" text-anchor="start">· </text>
 <text x="842.0" y="88.0" fill="#7FD6A0" font-size="15" font-weight="600" text-anchor="start">健康</text>
-<text x="716.0" y="112.0" fill="#A7AEC0" font-size="13.5" font-weight="400" text-anchor="start">299.4k / 1m tokens</text>
-<text x="716.0" y="144.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">299.1k</text>
-<text x="716.0" y="216.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">254.7k</text>
+<text x="716.0" y="112.0" fill="#A7AEC0" font-size="13.5" font-weight="400" text-anchor="start">563.6k / 1m tokens</text>
+<text x="716.0" y="144.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">563.4k</text>
+<text x="716.0" y="216.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">543.7k</text>
 <line x1="770.0" y1="128.0" x2="770.0" y2="222.0" stroke="#323645" stroke-width="1"/>
-<polyline points="781.0,213.0 801.0,209.0 821.0,200.4 841.0,204.9 861.0,192.8 881.0,175.8 901.0,161.7 921.0,168.7 941.0,160.6 961.0,152.6 981.0,144.5 1001.0,148.5 1021.0,140.4 1041.0,137.5 1061.0,135.0" fill="none" stroke="#C9E2F7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="716.0" y="244.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">近16步 · 高 299.1k 低 254.7k</text>
-<text x="716.0" y="262.0" fill="#E4E6EE" font-size="14" font-weight="600" text-anchor="start">构成 · 已用 299.4k</text>
-<rect x="716" y="276" width="189.28523714094857" height="15" rx="0" fill="#C9E2F7"/>
-<rect x="905.2852371409485" y="276" width="41.469605878423515" height="15" rx="0" fill="#ADCFED"/>
-<rect x="946.7548430193721" y="276" width="22.65865063460254" height="15" rx="0" fill="#92BDE2"/>
-<rect x="969.4134936539746" y="276" width="66.58650634602539" height="15" rx="0" fill="#77ABD7"/>
+<polyline points="781.0,213.0 801.0,209.0 821.0,200.3 841.0,205.1 861.0,192.8 881.0,175.8 901.0,161.5 921.0,168.7 941.0,160.7 961.0,152.8 981.0,144.9 1001.0,148.9 1021.0,140.5 1041.0,137.4 1061.0,135.0" fill="none" stroke="#C9E2F7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="716.0" y="244.0" fill="#A7AEC0" font-size="12.5" font-weight="400" text-anchor="start">近16步 · 高 563.4k 低 543.7k</text>
+<text x="716.0" y="262.0" fill="#E4E6EE" font-size="14" font-weight="600" text-anchor="start">构成 · 已用 563.6k</text>
+<rect x="716" y="276" width="142.39886444286728" height="15" rx="0" fill="#C9E2F7"/>
+<rect x="858.3988644428673" y="276" width="97.0901348474095" height="15" rx="0" fill="#ADCFED"/>
+<rect x="955.4889992902768" y="276" width="46.898509581263305" height="15" rx="0" fill="#92BDE2"/>
+<rect x="1002.38750887154" y="276" width="33.6124911284599" height="15" rx="0" fill="#77ABD7"/>
 <circle cx="721.0" cy="309.0" r="3.8" fill="#C9E2F7"/>
 <text x="731.0" y="314.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">Shell 输出</text>
-<text x="912.0" y="314.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">177.1k</text>
-<text x="980.0" y="314.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">59%</text>
+<text x="912.0" y="314.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">250.8k</text>
+<text x="980.0" y="314.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">44%</text>
 <circle cx="721.0" cy="328.0" r="3.8" fill="#ADCFED"/>
 <text x="731.0" y="333.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">模型推理</text>
-<text x="912.0" y="333.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">38.8k</text>
-<text x="980.0" y="333.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">13%</text>
+<text x="912.0" y="333.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">171k</text>
+<text x="980.0" y="333.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">30%</text>
 <circle cx="721.0" cy="347.0" r="3.8" fill="#92BDE2"/>
-<text x="731.0" y="352.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">压缩摘要</text>
-<text x="912.0" y="352.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">21.2k</text>
-<text x="980.0" y="352.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">7%</text>
+<text x="731.0" y="352.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">其他</text>
+<text x="912.0" y="352.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">82.6k</text>
+<text x="980.0" y="352.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">15%</text>
 <circle cx="721.0" cy="366.0" r="3.8" fill="#77ABD7"/>
-<text x="731.0" y="371.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">其他</text>
-<text x="912.0" y="371.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">62.3k</text>
-<text x="980.0" y="371.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">21%</text>
-<text x="716.0" y="394.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">剩余 700.6k · 70.1% 可用</text>
-<text x="716.0" y="414.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">缓存命中 96.5% · 读 68.2m</text>
-<text x="716.0" y="434.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">费用 $0.178 · Go 计价</text>
-<text x="716.0" y="454.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 额度 5h 剩 97%</text>
-<text x="716.0" y="474.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">周 剩 99% · 月 剩 100%</text>
-<text x="716.0" y="494.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">20 轮 · 200 步 · 162 tok/s</text>
+<text x="731.0" y="371.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">Code Mode</text>
+<text x="912.0" y="371.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">59.2k</text>
+<text x="980.0" y="371.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="end">11%</text>
+<text x="716.0" y="394.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">剩余 436.4k · 43.6% 可用</text>
+<text x="716.0" y="414.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">缓存命中 96.9% · 读 132.9m</text>
+<text x="716.0" y="434.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">费用 $0.727 · Go 计价</text>
+<text x="716.0" y="454.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 额度 5h 剩 92%</text>
+<text x="716.0" y="474.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">周 剩 57% · 月 剩 56%</text>
+<text x="716.0" y="494.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">23 轮 · 606 步 · 194 tok/s</text>
 <line x1="24.0" y1="526.0" x2="1096.0" y2="526.0" stroke="#323645" stroke-width="1"/>
 <text x="64.0" y="554.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="start">esc interrupt</text>
-<text x="1056.0" y="554.0" fill="#A7AEC0" font-size="13.5" font-weight="400" text-anchor="end">20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%</text>
+<text x="1056.0" y="554.0" fill="#A7AEC0" font-size="13.5" font-weight="400" text-anchor="end">23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · $0.727 · 上下文56.4%</text>
 </svg>

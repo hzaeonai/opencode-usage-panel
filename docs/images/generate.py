@@ -21,16 +21,19 @@ DARK = dict(
     empty="#242733", dot="#4C5162", green="#7FD6A0", yellow="#E0C070", shell="#232733",
 )
 
-SPARK = [254.7, 257.0, 261.9, 259.3, 266.2, 275.9, 283.9, 279.9, 284.5, 289.1,
-         293.7, 291.4, 296.0, 297.7, 299.1]
+SPARK = [543.7, 544.7, 546.9, 545.7, 548.8, 553.1, 556.7, 554.9, 556.9, 558.9,
+         560.9, 559.9, 562.0, 562.8, 563.4]
 
 # Snapshot used by every mockup: an OpenCode Go session (deepseek-v4.1-flash).
-ITEMS = [("Shell 输出", "177.1k", "59%", 177.1), ("模型推理", "38.8k", "13%", 38.8),
-         ("压缩摘要", "21.2k", "7%", 21.2), ("其他", "62.3k", "21%", 62.3)]
-USED = "299.4k"
-REMAIN = "700.6k"
-REMAIN_PCT = "70.1%"
-FOOTER_STATUS = "20轮/200步 · 162t/s · 输出185.9k · 缓存96.5% · $0.178 · 上下文 29.9%"
+ITEMS = [("Shell 输出", "250.8k", "44%", 250.8), ("模型推理", "171k", "30%", 171.0),
+         ("其他", "82.6k", "15%", 82.6), ("Code Mode", "59.2k", "11%", 59.2)]
+USED = "563.6k"
+REMAIN = "436.4k"
+REMAIN_PCT = "43.6%"
+USED_PCT = "56.4%"
+HIGH = "563.4k"
+LOW = "543.7k"
+FOOTER_STATUS = "23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · $0.727 · 上下文56.4%"
 
 
 def esc(text: str) -> str:
@@ -144,7 +147,7 @@ def sidebar(theme, path):
         right = x + colw
         y = y0 + pad + size
 
-        s.runs(x, y, [("上下文 ", theme["ink"], 600), ("29.9%", theme["green"], 600),
+        s.runs(x, y, [("上下文 ", theme["ink"], 600), ("56.4%", theme["green"], 600),
                       (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], size)
         y += lh
         s.text(x, y, f"{USED} / 1m tokens", theme["muted"], size)
@@ -152,13 +155,13 @@ def sidebar(theme, path):
 
         chart_h = lh * 3.9
         axis = 52
-        s.text(x, y + lh * 0.15, "299.1k", theme["muted"], size * 0.88)
-        s.text(x, y + chart_h + lh * 0.15, "254.7k", theme["muted"], size * 0.88)
+        s.text(x, y + lh * 0.15, HIGH, theme["muted"], size * 0.88)
+        s.text(x, y + chart_h + lh * 0.15, LOW, theme["muted"], size * 0.88)
         s.line(x + axis - 8, y - lh * 0.5, x + axis - 8, y + chart_h + lh * 0.35, theme["border"])
         s.polyline(spark_points(x + axis, y - lh * 0.3, colw - axis - 2, chart_h + lh * 0.3, SPARK),
                    theme["ramp"][0], 2)
         y += chart_h + lh * 1.25
-        s.text(x, y, "近16步 · 高 299.1k 低 254.7k", theme["muted"], size)
+        s.text(x, y, f"近16步 · 高 {HIGH} 低 {LOW}", theme["muted"], size)
         y += lh * 1.2
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
@@ -180,15 +183,15 @@ def sidebar(theme, path):
             y += lh * 0.98
         s.text(x, y, f"剩余 {REMAIN} · {REMAIN_PCT} 可用", theme["muted"], size)
         y += lh * 1.35
-        s.text(x, y, "缓存命中 96.5% · 读 68.2m", theme["muted"], size)
+        s.text(x, y, "缓存命中 96.9% · 读 132.9m", theme["muted"], size)
         y += lh
-        s.text(x, y, "费用 $0.178 · Go 计价", theme["muted"], size)
+        s.text(x, y, "费用 $0.727 · Go 计价", theme["muted"], size)
         y += lh
-        s.text(x, y, "Go 额度 5h 剩 97%", theme["muted"], size)
+        s.text(x, y, "Go 额度 5h 剩 92%", theme["muted"], size)
         y += lh
-        s.text(x, y, "周 剩 99% · 月 剩 100%", theme["muted"], size)
+        s.text(x, y, "周 剩 57% · 月 剩 56%", theme["muted"], size)
         y += lh
-        s.text(x, y, "20 轮 · 200 步 · 162 tok/s", theme["muted"], size)
+        s.text(x, y, "23 轮 · 606 步 · 194 tok/s", theme["muted"], size)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -219,20 +222,20 @@ def panel(theme, path):
 
         s.runs(x, y, [("用量详情", theme["ink"], 600), ("   esc 关闭", theme["faint"], 400)], size)
         y += lh
-        s.text(x, y, "opencode-go/deepseek-v4.1-flash#high", theme["faint"], size * 0.92)
+        s.text(x, y, "opencode-go/deepseek-v4.1-flash#max", theme["muted"], size * 0.92)
         y += lh * 0.72
         s.line(x, y, right, y, theme["border"])
         y += lh * 0.95
 
         s.text(x, y, "上下文窗口", theme["ink"], size, 600)
         y += lh * 1.05
-        s.runs(x, y, [("已用 ", theme["muted"], 400), ("299,374", theme["ink"], 400),
+        s.runs(x, y, [("已用 ", theme["muted"], 400), ("563,615", theme["ink"], 400),
                       (" / 1,000,000", theme["muted"], 400),
-                      ("  29.9%", theme["green"], 600),
+                      ("  56.4%", theme["green"], 600),
                       (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], size)
         y += lh * 1.1
         bar_h = 14
-        used = 0.299
+        used = 0.564
         trigger = 0.85
         s.rect(x, y, w * used, bar_h, theme["ramp"][1])
         s.rect(x + w * used, y, w * (trigger - used), bar_h, theme["empty"])
@@ -240,21 +243,21 @@ def panel(theme, path):
         s.line(x + w * used, y - 3, x + w * used, y + bar_h + 3, theme["ink"], 1.8)
         y += bar_h + lh * 1.05
         s.text(x, y, f"自动压缩线 850k · 剩余 {REMAIN}（{REMAIN_PCT}）", theme["muted"], size)
-        y += lh * 1.45
+        y += lh * 1.25
 
         s.text(x, y, "上下文增长 · 近 16 步", theme["ink"], size, 600)
         y += lh
         s.text(x, y, "每步 = 该步实际发出的提示词 token", theme["faint"], size * 0.92)
-        y += lh * 1.15
-        chart_h = lh * 3.3
+        y += lh * 1.1
+        chart_h = lh * 2.7
         axis = 52
-        s.text(x, y + lh * 0.15, "299.1k", theme["muted"], size * 0.88)
-        s.text(x, y + chart_h + lh * 0.15, "254.7k", theme["muted"], size * 0.88)
+        s.text(x, y + lh * 0.15, HIGH, theme["muted"], size * 0.88)
+        s.text(x, y + chart_h + lh * 0.15, LOW, theme["muted"], size * 0.88)
         s.line(x + axis - 8, y - lh * 0.45, x + axis - 8, y + chart_h + lh * 0.3, theme["border"])
-        s.polyline(spark_points(x + axis, y - lh * 0.25, w - axis, chart_h + lh * 0.25, SPARK),
+        s.polyline(spark_points(x + axis, y - lh * 0.2, w - axis, chart_h + lh * 0.2, SPARK),
                    theme["ramp"][0], 2)
-        y += chart_h + lh * 1.05
-        s.text(x, y, "高 299.1k · 低 254.7k", theme["muted"], size)
+        y += chart_h + lh * 1.0
+        s.text(x, y, f"高 {HIGH} · 低 {LOW}", theme["muted"], size)
         y += lh * 1.1
         s.line(x, y, right, y, theme["border"])
         y += lh * 0.95
@@ -264,10 +267,12 @@ def panel(theme, path):
         s.text(x, y, "面积 = token 数，灰色为未使用空间", theme["faint"], size * 0.92)
         y += lh * 1.15
 
-        map_h = lh * 6.2
-        used_w = max(28, w * 0.299)
-        aside_w = w - used_w
-        gap = 3
+        # Treemap mirrors the TUI: used share on the left (largest tile left, rest stacked),
+        # remaining space on the right.
+        map_h = lh * 5.8
+        gap = 4
+        used_w = w * 0.564
+        aside_w = w - used_w - gap
         s.rect(x + used_w, y, aside_w, map_h, theme["empty"], 4)
         s.raw(
             f'<pattern id="dots{id(theme)}" width="15" height="15" patternUnits="userSpaceOnUse">'
@@ -278,25 +283,30 @@ def panel(theme, path):
         s.text(x + used_w + 10, y + lh * 0.95, "剩余空间", theme["muted"], size)
         s.text(x + used_w + 10, y + lh * 1.8, f"{REMAIN} · {REMAIN_PCT}", theme["faint"], size * 0.9)
 
-        shell_w = used_w * 0.592
-        s.rect(x, y, shell_w - gap, map_h - gap, tint(theme["bg"], theme["ramp"][0], 0.22), 4)
-        s.text(x + 7, y + lh * 0.92, "Shell", tint(theme["ramp"][0], theme["ink"], 0.75), size * 0.86)
-        s.text(x + 7, y + lh * 1.75, "输出", tint(theme["ramp"][0], theme["ink"], 0.75), size * 0.86)
+        left_w = used_w * 0.445
+        s.rect(x, y, left_w - gap, map_h - gap, tint(theme["bg"], theme["ramp"][0], 0.22), 4)
+        s.text(x + 7, y + lh * 0.92, "Shell 输出", tint(theme["ramp"][0], theme["ink"], 0.75), size)
+        s.text(x + 7, y + lh * 1.75, "250.8k 44%", tint(theme["ramp"][0], theme["ink"], 0.6), size * 0.9)
 
-        rx = x + shell_w
-        rw = used_w - shell_w
-        h1 = map_h * 0.46
-        s.rect(rx, y, rw, h1 - gap, tint(theme["bg"], theme["ramp"][1], 0.22), 4)
-        s.text(rx + 4, y + lh * 0.85, "推理", tint(theme["ramp"][1], theme["ink"], 0.75), size * 0.8)
-        h2 = map_h * 0.28
-        s.rect(rx, y + h1, rw, h2 - gap, tint(theme["bg"], theme["ramp"][2], 0.22), 4)
-        s.text(rx + 4, y + h1 + lh * 0.82, "摘要", tint(theme["ramp"][2], theme["ink"], 0.75), size * 0.78)
-        s.rect(rx, y + h1 + h2, rw, map_h - h1 - h2 - gap, tint(theme["bg"], theme["ramp"][3], 0.22), 4)
-        s.text(rx + 4, y + h1 + h2 + lh * 0.8, "其他", tint(theme["ramp"][3], theme["ink"], 0.75), size * 0.78)
-        y += map_h + lh * 1.15
+        rx = x + left_w
+        rw = used_w - left_w
+        rest_total = 171 + 82.6 + 59.2
+        h1 = map_h * 171 / rest_total
+        h2 = map_h * 82.6 / rest_total
+        s.rect(rx, y, rw - gap, h1 - gap, tint(theme["bg"], theme["ramp"][1], 0.22), 4)
+        s.text(rx + 7, y + lh * 0.85, "模型推理", tint(theme["ramp"][1], theme["ink"], 0.75), size * 0.96)
+        s.text(rx + 7, y + lh * 1.58, "171k 30%", tint(theme["ramp"][1], theme["ink"], 0.6), size * 0.86)
+        s.rect(rx, y + h1, rw - gap, h2 - gap, tint(theme["bg"], theme["ramp"][2], 0.22), 4)
+        s.text(rx + 7, y + h1 + lh * 0.62, "其他", tint(theme["ramp"][2], theme["ink"], 0.75), size * 0.88)
+        s.text(rx + 7, y + h1 + lh * 1.2, "82.6k 15%", tint(theme["ramp"][2], theme["ink"], 0.6), size * 0.8)
+        h3 = map_h - h1 - h2
+        s.rect(rx, y + h1 + h2, rw - gap, h3 - gap, tint(theme["bg"], theme["ramp"][3], 0.22), 4)
+        s.text(rx + 7, y + h1 + h2 + (h3 - gap) / 2 + 4, "Code Mode  59.2k 11%",
+               tint(theme["ramp"][3], theme["ink"], 0.75), size * 0.8)
+        y += map_h + lh * 1.05
 
-        items = [("Shell 输出", "177.1k", 0), ("其他", "62.3k", 3),
-                 ("模型推理", "38.8k", 1), ("压缩摘要", "21.2k", 2), ("剩余", "700.6k", None)]
+        items = [("Shell 输出", "250.8k", 0), ("模型推理", "171k", 1),
+                 ("其他", "82.6k", 2), ("Code Mode", "59.2k", 3), ("剩余", "436.4k", None)]
         col = w / 2
         for idx, (name, val, ci) in enumerate(items):
             cx = x + (idx % 2) * col
@@ -311,23 +321,23 @@ def panel(theme, path):
 
         s.text(x, y, "本次会话累计", theme["ink"], size, 600)
         y += lh
-        for line in ("新增输入 2.5m · 输出 185.9k · 推理 249.5k",
-                     "缓存读 68.2m · 缓存写 0 · 未命中 10 次",
-                     "缓存命中 96.5%（最近一次 99.8%）",
-                     "20 轮 · 200 步 · 161.6 tok/s",
-                     "费用 $0.178（Go 计价） · 压缩 2 次 · 当前已压缩"):
+        for line in ("新增输入 4.2m · 输出 237.3k · 推理 344.5k",
+                     "缓存读 132.9m · 缓存写 0 · 未命中 12 次",
+                     "缓存命中 96.9%（最近一次 99.8%）",
+                     "23 轮 · 606 步 · 194.3 tok/s",
+                     "费用 $0.727（Go 计价） · 压缩 2 次 · 当前已压缩"):
             s.text(x, y, line, theme["muted"], size * 0.95)
             y += lh * 0.95
         y += lh * 0.12
-        for line in ("OpenCode Go · Personal · 5 小时 已用 3% · 剩 97% · 今天 21:02 重置",
-                     "本周 已用 1% · 剩 99% · 12月21日 08:00 重置",
-                     "本月 已用 0% · 剩 100% · 2027年1月16日 15:35 重置"):
+        for line in ("OpenCode Go · Personal · 5 小时 已用 8% · 剩 92% · 今天 11:47 重置",
+                     "本周 已用 43% · 剩 57% · 12月28日 08:00 重置",
+                     "本月 已用 44% · 剩 56% · 2027年1月16日 15:35 重置"):
             s.text(x, y, line, theme["muted"], size * 0.95)
             y += lh * 0.95
-        y += lh * 0.25
-        s.text(x, y, "说明 · 缓存命中 = 缓存读 / 全部输入", theme["faint"], size * 0.9)
-        y += lh * 0.92
-        s.text(x, y, "说明 · 速率 = 输出 token / 生成耗时", theme["faint"], size * 0.9)
+        y += lh * 0.3
+        s.text(x, y, "说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", theme["faint"], size * 0.88)
+        y += lh * 0.9
+        s.text(x, y, "说明 · 速率 = (输出+推理) / 生成耗时（不含工具时间）", theme["faint"], size * 0.88)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -366,17 +376,17 @@ def hero(theme, path):
     sx = w - pad - 380
     sy = pad + 64
     s.line(sx - 22, pad + 44, sx - 22, h - pad - 46, theme["border"])
-    s.runs(sx, sy, [("上下文 ", theme["ink"], 600), ("29.9%", theme["green"], 600),
+    s.runs(sx, sy, [("上下文 ", theme["ink"], 600), ("56.4%", theme["green"], 600),
                     (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], 15)
-    s.text(sx, sy + 24, "299.4k / 1m tokens", theme["muted"], 13.5)
+    s.text(sx, sy + 24, "563.6k / 1m tokens", theme["muted"], 13.5)
 
     ch = 84
     ctop = sy + 44
-    s.text(sx, ctop + 12, "299.1k", theme["muted"], 12.5)
-    s.text(sx, ctop + ch, "254.7k", theme["muted"], 12.5)
+    s.text(sx, ctop + 12, HIGH, theme["muted"], 12.5)
+    s.text(sx, ctop + ch, LOW, theme["muted"], 12.5)
     s.line(sx + 54, ctop - 4, sx + 54, ctop + ch + 6, theme["border"])
     s.polyline(spark_points(sx + 62, ctop, 286, ch, SPARK), theme["ramp"][0], 2.4)
-    s.text(sx, ctop + ch + 28, "近16步 · 高 299.1k 低 254.7k", theme["muted"], 12.5)
+    s.text(sx, ctop + ch + 28, f"近16步 · 高 {HIGH} 低 {LOW}", theme["muted"], 12.5)
 
     by = ctop + ch + 60
     s.text(sx, by - 14, f"构成 · 已用 {USED}", theme["ink"], 14, 600)
@@ -393,8 +403,8 @@ def hero(theme, path):
         s.text(sx + 196, ly, val, theme["muted"], 13, 400, "end")
         s.text(sx + 264, ly, pct, theme["faint"], 13, 400, "end")
         ly += 19
-    for line in ("剩余 700.6k · 70.1% 可用", "缓存命中 96.5% · 读 68.2m", "费用 $0.178 · Go 计价",
-                 "Go 额度 5h 剩 97%", "周 剩 99% · 月 剩 100%", "20 轮 · 200 步 · 162 tok/s"):
+    for line in ("剩余 436.4k · 43.6% 可用", "缓存命中 96.9% · 读 132.9m", "费用 $0.727 · Go 计价",
+                 "Go 额度 5h 剩 92%", "周 剩 57% · 月 剩 56%", "23 轮 · 606 步 · 194 tok/s"):
         s.text(sx, ly + 4, line, theme["muted"], 13)
         ly += 20
 

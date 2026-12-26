@@ -10,8 +10,9 @@ import { usePlugin } from "@opencode/plugin/tui"
  *
  * Sources
  * - context window + composition: GET /api/experimental/session/:id/context/usage
- * - session totals (tokens, cost): context.data.session.get(sessionID)
- * - rounds/steps: context.client.message.list({ sessionID, type, limit })
+ * - session totals (tokens): context.data.session.get(sessionID)
+ * - rounds/steps + per-message cost: paged message.list aggregate (cached per session)
+ * - OpenCode Go allowance: GET /api/experimental/usage/limits
  */
 
 type Bucket = { id: string; tokens: number; count: number }
@@ -35,6 +36,7 @@ type UsagePayload = {
   compactionCount?: number
   buckets?: Bucket[]
   steps?: Array<{ prompt: number }>
+  throughSeq?: number
 }
 
 type GoMeter = { percent?: number; limited?: boolean; resetsAt?: number }
@@ -47,7 +49,6 @@ type GoLimits = {
 type Snapshot = {
   sessionID: string
   model?: string
-  providerID?: string
   isGo: boolean
   used: number
   limit: number
@@ -70,8 +71,21 @@ type Snapshot = {
   go?: GoLimits
   tps?: number
   buckets: Bucket[]
+  bucketTotal: number
   spark: number[]
-  capacity?: number
+}
+
+type SessionStats = { rounds: number; steps: number; cost: number }
+
+type SessionAggregate = {
+  ready: boolean
+  loading?: Promise<void>
+  retryAt?: number
+  throughSeq?: number
+  user: number
+  assistant: number
+  cost: number
+  seen: Set<string>
 }
 
 const BUCKET_SHORT: Record<string, string> = {
@@ -108,7 +122,7 @@ const BUCKET_LABELS: Record<string, string> = {
 
 const compact = (value: number) => {
   if (!Number.isFinite(value)) return "0"
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`
+  if (value >= 999_500) return `${(value / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`
   if (value >= 1_000) return `${(value / 1_000).toFixed(1).replace(/\.0$/, "")}k`
   return String(Math.round(value))
 }
@@ -211,14 +225,18 @@ const findModel = (models: any[], providerID?: string, modelID?: string) => {
   return models.find((model: any) => model?.providerID === providerID && (model?.id === modelID || model?.modelID === modelID))
 }
 
-// Same throughput the built-in message header shows: output + reasoning tokens of the
-// current turn divided by the summed generation window (firstToken -> streamed) per step.
-// It is a generation speed, not wall-clock: tool execution and queueing are excluded.
+// Same throughput the built-in message header shows (OpenCode 2.6): output + reasoning
+// tokens of the current turn divided by the summed generation window per step. A step
+// falls back from firstToken->streamed to created->streamed when firstToken is missing,
+// reasoning text was truncated, or the implied speed is implausibly high (> 3000 tok/s).
 const turnTps = (messages: any[]) => {
   if (!Array.isArray(messages) || messages.length === 0) return undefined
+  // Latest completed assistant message: while a new step is still streaming, keep
+  // showing the last finished generation speed instead of blinking to a dash.
   let target = -1
   for (let index = messages.length - 1; index >= 0; index -= 1) {
-    if (messages[index]?.type === "assistant") {
+    const message = messages[index]
+    if (message?.type === "assistant" && Number.isFinite(message?.time?.completed)) {
       target = index
       break
     }
@@ -240,9 +258,27 @@ const turnTps = (messages: any[]) => {
   for (const message of steps) {
     const time = message?.time ?? {}
     if (!Number.isFinite(time.streamed)) return undefined
-    const started = Number.isFinite(time.firstToken) ? time.firstToken : time.created
-    milliseconds += Math.max(0, time.streamed - started)
-    tokens += (message?.tokens?.output ?? 0) + (message?.tokens?.reasoning ?? 0)
+    const output = message?.tokens?.output ?? 0
+    const reasoning = message?.tokens?.reasoning ?? 0
+    const stepTokens = output + reasoning
+    const full = Math.max(0, time.streamed - time.created)
+    let span = full
+    if (Number.isFinite(time.firstToken)) {
+      let reasoningChars = 0
+      const hasContent = Array.isArray(message?.content)
+      if (reasoning > 0 && hasContent) {
+        for (const part of message.content) {
+          if (part?.type === "reasoning") reasoningChars += part.text?.length ?? 0
+        }
+      }
+      const truncatedReasoning = reasoning > 0 && hasContent && reasoningChars < reasoning
+      if (!truncatedReasoning) {
+        const delta = Math.max(0, time.streamed - time.firstToken)
+        span = stepTokens > (delta / 1000) * 3000 ? full : delta
+      }
+    }
+    milliseconds += span
+    tokens += stepTokens
   }
   if (tokens <= 0 || milliseconds <= 0) return undefined
   return tokens / (milliseconds / 1000)
@@ -409,56 +445,75 @@ const mixHex = (from: string, to: string, t: number) => {
 }
 
 /**
- * Squarified treemap: areas are proportional to values, rows are laid along the
- * shorter side so tiles stay close to square. Returns one rect per value.
+ * Treemap layout: the largest tile takes the full height on the left; the rest stack
+ * on the right with heights proportional to their values. Every tile's area stays
+ * proportional to its token count, and with at most four tiles every label has room.
  */
-/**
- * Band treemap: split values into rows (max three per row, no row above ~45% of the
- * area), then divide each row horizontally. Every tile's area stays proportional to
- * its token count while rows keep a readable height for labels.
- */
-const squarify = (values: number[], width: number, height: number): Rect[] => {
+const layoutTreemap = (values: number[], width: number, height: number): Rect[] => {
   const rects: Rect[] = []
   const total = values.reduce((sum, value) => sum + value, 0)
-  if (total <= 0 || width <= 0 || height <= 0) return rects
-  const bands: Array<{ values: number[]; sum: number }> = []
-  let index = 0
-  while (index < values.length) {
-    const band: number[] = []
-    let sum = 0
-    while (index + band.length < values.length && band.length < 3) {
-      const value = values[index + band.length]
-      if (band.length > 0 && (sum + value) / total > 0.6) break
-      band.push(value)
-      sum += value
-    }
-    if (band.length === 0) {
-      band.push(values[index])
-      sum = values[index]
-    }
-    bands.push({ values: band, sum })
-    index += band.length
-  }
-
-  let y = 0
-  bands.forEach((band, bandIndex) => {
-    const isLast = bandIndex === bands.length - 1
-    const share = band.sum / total
-    const bandHeight = isLast
-      ? height - y
-      : Math.max(1, Math.min(height - y - (bands.length - bandIndex - 1), Math.round(height * share)))
-    let x = 0
-    band.values.forEach((value, position) => {
-      const isLastTile = position === band.values.length - 1
-      const tileWidth = isLastTile
-        ? width - x
-        : Math.max(1, Math.min(width - x - (band.values.length - position - 1), Math.round((width * value) / band.sum)))
-      if (tileWidth > 0 && bandHeight > 0) rects.push({ x, y, w: tileWidth, h: bandHeight })
-      x += tileWidth
-    })
-    y += bandHeight
+  if (total <= 0 || width <= 0 || height <= 0 || values.length === 0) return rects
+  if (values.length === 1) return [{ x: 0, y: 0, w: width, h: height }]
+  const leftWidth = Math.max(1, Math.min(width - 1, Math.round((width * values[0]) / total)))
+  rects.push({ x: 0, y: 0, w: leftWidth, h: height })
+  const rest = values.slice(1)
+  const restTotal = rest.reduce((sum, value) => sum + value, 0)
+  const rightWidth = width - leftWidth
+  if (restTotal <= 0 || rightWidth <= 0) return rects
+  let cumulative = 0
+  let previous = 0
+  rest.forEach((value, index) => {
+    cumulative += value
+    const isLast = index === rest.length - 1
+    const remaining = rest.length - index - 1
+    const end = isLast
+      ? height
+      : Math.max(previous + 1, Math.min(height - remaining, Math.round((height * cumulative) / restTotal)))
+    rects.push({ x: leftWidth, y: previous, w: rightWidth, h: Math.max(1, end - previous) })
+    previous = end
   })
   return rects
+}
+
+// Split an integer number of cells by weight using the largest-remainder method, so
+// the widths add up to exactly `total` (unlike rounding each boundary on its own).
+const allocateWidths = (weights: number[], total: number) => {
+  const sum = weights.reduce((a, b) => a + b, 0)
+  if (sum <= 0 || total <= 0) return weights.map(() => 0)
+  const raw = weights.map((value) => (value / sum) * total)
+  const widths = raw.map(Math.floor)
+  let remaining = total - widths.reduce((a, b) => a + b, 0)
+  const order = raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+  for (let i = 0; i < order.length && remaining > 0; i += 1, remaining -= 1) {
+    widths[order[i].index] += 1
+  }
+  return widths
+}
+
+// Integer percentages that add up to exactly 100 (largest-remainder rounding).
+const percentShares = (values: number[]) => {
+  const sum = values.reduce((a, b) => a + b, 0)
+  if (sum <= 0) return values.map(() => 0)
+  const raw = values.map((value) => (value / sum) * 100)
+  const out = raw.map(Math.floor)
+  let remaining = 100 - out.reduce((a, b) => a + b, 0)
+  const order = raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction)
+  for (let i = 0; i < order.length && remaining > 0; i += 1, remaining -= 1) {
+    out[order[i].index] += 1
+  }
+  return out
+}
+
+const messageCost = (message: any, models: any[]) => {
+  const reported = Number(message?.cost)
+  if (Number.isFinite(reported) && reported > 0) return reported
+  const table = findModel(models, message?.model?.providerID, message?.model?.id)?.cost
+  if (!priceTableUsable(table)) return 0
+  return costForTokens(table, messageTokens(message))
 }
 
 const routeSessionID = (context: any): string | undefined => {
@@ -470,24 +525,12 @@ const routeSessionID = (context: any): string | undefined => {
   }
 }
 
-const countMessages = async (context: any, sessionID: string, type: "user" | "assistant") => {
-  try {
-    const result = await context.client?.message?.list?.({ sessionID, type, limit: 200 })
-    const data = result?.data ?? result
-    return Array.isArray(data) ? data.length : 0
-  } catch {
-    return 0
-  }
-}
-
 const buildSnapshot = (
   sessionID: string,
   payload: UsagePayload,
   totals: { input: number; output: number; reasoning: number; cacheRead: number; cacheWrite: number },
-  sessionCost: number,
-  counts: { rounds: number; steps: number },
+  stats: { rounds: number; steps: number; cost: number },
   recent: any[],
-  models: any[],
   limits?: GoLimits,
 ): Snapshot => {
   const window = payload.window
@@ -495,46 +538,33 @@ const buildSnapshot = (
   const limit = window?.limit ?? 0
   const steps = payload.steps ?? []
   const cache = payload.cache
-
   const tps = turnTps(recent)
 
-  const prompts = steps.map((step) => Math.max(0, step.prompt ?? 0)).filter((value) => value > 0)
-  const avgPrompt = prompts.length > 0 ? prompts.reduce((sum, value) => sum + value, 0) / prompts.length : 0
-  const remaining = Math.max(0, limit - used - (window?.reserve ?? 0))
-  const capacity = avgPrompt > 0 && remaining > 0 ? Math.floor(remaining / avgPrompt) : undefined
-
   // Current provider: the context window's model, falling back to the newest assistant message.
-  const lastAssistant = recent.find((message: any) => message?.type === "assistant" && message?.model)
+  let lastAssistant: any
+  for (let index = recent.length - 1; index >= 0; index -= 1) {
+    const message = recent[index]
+    if (message?.type === "assistant" && message?.model) {
+      lastAssistant = message
+      break
+    }
+  }
   const providerID = window?.model?.providerID ?? lastAssistant?.model?.providerID
   const isGo = providerID === "opencode-go"
-
-  // Session cost: use the host-reported message cost when present; otherwise fall back to
-  // the model's price table (OpenCode Go bills a subscription so its messages report 0).
-  let computedCost = 0
-  for (const message of recent) {
-    if (message?.type !== "assistant") continue
-    const reported = Number(message?.cost)
-    if (Number.isFinite(reported) && reported > 0) {
-      computedCost += reported
-      continue
-    }
-    const table = findModel(models, message?.model?.providerID, message?.model?.id)?.cost
-    if (!priceTableUsable(table)) continue
-    computedCost += costForTokens(table, messageTokens(message))
-  }
-  const cost = recent.length > 0 ? computedCost : Math.max(0, Number(sessionCost) || 0)
+  const cost = Math.max(0, stats.cost)
   const showCost = isGo || cost > 0
   const go =
     limits && typeof limits === "object"
       ? { workspace: limits.workspace, go: limits.go ?? undefined }
       : undefined
+  const buckets = (payload.buckets ?? []).filter((bucket) => bucket.tokens > 0)
+  const bucketTotal = buckets.reduce((sum, bucket) => sum + bucket.tokens, 0)
 
   return {
     sessionID,
     model: window?.model
       ? `${window.model.providerID}/${window.model.id}${window.model.variant ? `#${window.model.variant}` : ""}`
       : undefined,
-    providerID,
     isGo,
     used,
     limit,
@@ -550,15 +580,15 @@ const buildSnapshot = (
     misses: cache?.misses ?? 0,
     output: totals.output,
     reasoning: totals.reasoning,
-    rounds: counts.rounds,
-    steps: counts.steps || steps.length,
+    rounds: stats.rounds,
+    steps: stats.steps,
     cost,
     showCost,
     go,
     tps,
-    buckets: (payload.buckets ?? []).filter((bucket) => bucket.tokens > 0),
-    spark: prompts.slice(-16),
-    capacity,
+    buckets,
+    bucketTotal,
+    spark: steps.map((step) => Math.max(0, step.prompt ?? 0)).filter((value) => value > 0).slice(-16),
   }
 }
 
@@ -569,6 +599,7 @@ export default {
     let lastKey = ""
     let inFlight = false
     let disposed = false
+    let lastRefreshAt = 0
 
     // The setup snapshot is only a fallback: theme tokens go stale when the user
     // switches theme while the TUI is running, which left dark ink on a dark
@@ -583,7 +614,6 @@ export default {
     let muted: any
     let faint: any
     let border: any
-    let surface: any
     let surfaceHex = bgHex
     let faintHex = bgHex
     let emptyBg = bgHex
@@ -632,7 +662,6 @@ export default {
       muted = ink(theme.text?.muted, dark ? "#a7aec0" : "#54545c", 4)
       faint = ink(theme.text?.faint, dark ? "#767d90" : "#85858c", 2.6)
       border = ink(theme.border?.base, dark ? "#3a3e4f" : "#d8d8d8", 1.25)
-      surface = theme.background?.raised?.base
       surfaceHex = bgHex
       faintHex = toHex(faint) ?? surfaceHex
       emptyBg = mixHex(surfaceHex, faintHex, dark ? 0.2 : 0.14)
@@ -680,14 +709,153 @@ export default {
       }
     }
 
+    // Full-session aggregates (rounds, steps, cost). The TUI only keeps the newest
+    // window of messages in memory, and the message API caps one page at 200, so page
+    // through the session once and then extend the totals from the in-memory window.
+    const aggregates = new Map<string, SessionAggregate>()
+
+    const collectMessages = async (
+      sessionID: string,
+      type: "user" | "assistant",
+      visit: (message: any) => void,
+    ) => {
+      let cursor: string | undefined
+      for (let page = 0; page < 40; page += 1) {
+        const request: any = { sessionID, type, limit: 200 }
+        if (cursor) request.cursor = cursor
+        else request.order = "desc"
+        const result = await context.client.message.list(request)
+        const rows = result?.data ?? result
+        if (!Array.isArray(rows) || rows.length === 0) break
+        for (const row of rows) visit(row)
+        const next = result?.cursor?.next
+        if (!next) break
+        cursor = next
+      }
+    }
+
+    const loadAggregate = async (sessionID: string, models: any[]) => {
+      const seen = new Set<string>()
+      let user = 0
+      let assistant = 0
+      let cost = 0
+      await Promise.all([
+        collectMessages(sessionID, "user", (message) => {
+          if (message?.type !== "user" || !message?.id || seen.has(message.id)) return
+          seen.add(message.id)
+          user += 1
+        }),
+        collectMessages(sessionID, "assistant", (message) => {
+          if (message?.type !== "assistant" || !message?.id || !Number.isFinite(message?.time?.completed)) return
+          if (seen.has(message.id)) return
+          seen.add(message.id)
+          assistant += 1
+          cost += messageCost(message, models)
+        }),
+      ])
+      return { user, assistant, cost, seen }
+    }
+
+    const windowStats = (recent: any[], models: any[]): SessionStats => {
+      const stats: SessionStats = { rounds: 0, steps: 0, cost: 0 }
+      const seen = new Set<string>()
+      for (const message of recent) {
+        if (!message?.id || seen.has(message.id)) continue
+        if (message.type === "user") {
+          seen.add(message.id)
+          stats.rounds += 1
+        } else if (message.type === "assistant" && Number.isFinite(message?.time?.completed)) {
+          seen.add(message.id)
+          stats.steps += 1
+          stats.cost += messageCost(message, models)
+        }
+      }
+      return stats
+    }
+
+    const mergeWindow = (aggregate: SessionAggregate, recent: any[], models: any[]) => {
+      for (const message of recent) {
+        if (!message?.id || aggregate.seen.has(message.id)) continue
+        if (message.type === "user") {
+          aggregate.seen.add(message.id)
+          aggregate.user += 1
+        } else if (message.type === "assistant" && Number.isFinite(message?.time?.completed)) {
+          aggregate.seen.add(message.id)
+          aggregate.assistant += 1
+          aggregate.cost += messageCost(message, models)
+        }
+      }
+    }
+
+    const ensureAggregate = async (
+      sessionID: string,
+      models: any[],
+      recent: any[],
+      throughSeq?: number,
+    ): Promise<SessionStats> => {
+      let aggregate = aggregates.get(sessionID)
+      if (!aggregate) {
+        aggregate = { ready: false, user: 0, assistant: 0, cost: 0, seen: new Set() }
+        aggregates.set(sessionID, aggregate)
+        while (aggregates.size > 8) {
+          const oldest = aggregates.keys().next().value
+          if (oldest === undefined || oldest === sessionID) break
+          aggregates.delete(oldest)
+        }
+      }
+      if (
+        aggregate.ready &&
+        throughSeq !== undefined &&
+        aggregate.throughSeq !== undefined &&
+        throughSeq < aggregate.throughSeq
+      ) {
+        // The session was reverted; rebuild the totals from scratch.
+        aggregate.ready = false
+        aggregate.user = 0
+        aggregate.assistant = 0
+        aggregate.cost = 0
+        aggregate.seen.clear()
+      }
+      if (!aggregate.ready) {
+        const now = Date.now()
+        if (!aggregate.loading && (!aggregate.retryAt || now >= aggregate.retryAt)) {
+          aggregate.loading = (async () => {
+            try {
+              const loaded = await loadAggregate(sessionID, models)
+              const target = aggregate as SessionAggregate
+              target.user = loaded.user
+              target.assistant = loaded.assistant
+              target.cost = loaded.cost
+              target.seen = loaded.seen
+              target.throughSeq = throughSeq
+              target.ready = true
+              target.retryAt = undefined
+              // Messages settled while paging are not in the fetched pages yet.
+              mergeWindow(target, recent, models)
+            } catch {
+              aggregate!.retryAt = Date.now() + 15000
+            } finally {
+              aggregate!.loading = undefined
+            }
+          })()
+        }
+        if (aggregate.loading) await aggregate.loading
+      }
+      if (!aggregate.ready) return windowStats(recent, models)
+      mergeWindow(aggregate, recent, models)
+      if (throughSeq !== undefined) aggregate.throughSeq = throughSeq
+      return { rounds: aggregate.user, steps: aggregate.assistant, cost: aggregate.cost }
+    }
+
     const refresh = async (sessionID: string, key: string) => {
       if (inFlight) return
       inFlight = true
+      lastRefreshAt = Date.now()
       try {
-        const [response, rounds, steps] = await Promise.all([
+        const location = currentLocation()
+        const [response, models] = await Promise.all([
           context.client?.experimental?.session?.contextUsage?.({ sessionID }),
-          countMessages(context, sessionID, "user"),
-          countMessages(context, sessionID, "assistant"),
+          loadModels(location),
         ])
         const payload: UsagePayload | undefined = response?.data ?? response
         if (!payload?.window || disposed) return
@@ -700,15 +868,21 @@ export default {
           cacheRead: tokens.cache?.read ?? 0,
           cacheWrite: tokens.cache?.write ?? 0,
         }
-        const location = currentLocation()
-        const models = await loadModels(location)
+        let recent = context.data?.session?.message?.list?.(sessionID) ?? []
+        if (recent.length === 0) {
+          // The plugin data layer starts unhydrated; load the visible message window once.
+          try {
+            await context.data?.session?.message?.sync?.(sessionID)
+          } catch {}
+          recent = context.data?.session?.message?.list?.(sessionID) ?? []
+        }
         const providerID = payload.window.model?.providerID ?? session?.model?.providerID
-        const limits = providerID === "opencode-go" ? await loadGoLimits(location) : undefined
-        if (disposed) return
-        const recent = context.data?.session?.message?.list?.(sessionID) ?? []
-        setSnapshot(
-          buildSnapshot(sessionID, payload, totals, session?.cost ?? 0, { rounds, steps }, recent, models, limits),
-        )
+        const [limits, stats] = await Promise.all([
+          providerID === "opencode-go" ? loadGoLimits(location) : Promise.resolve(undefined),
+          ensureAggregate(sessionID, models, recent, payload.throughSeq),
+        ])
+        if (disposed || routeSessionID(context) !== sessionID) return
+        setSnapshot(buildSnapshot(sessionID, payload, totals, stats, recent, limits))
         lastKey = key
       } catch {
         // Usage is diagnostic only; never break the transcript or footer.
@@ -724,10 +898,22 @@ export default {
         lastKey = ""
         return
       }
+      const current = snapshot()
+      if (current && current.sessionID !== sessionID) setSnapshot(undefined)
       const session = context.data?.session?.get?.(sessionID)
       const key = `${sessionID}|${session?.model?.providerID ?? ""}|${session?.model?.id ?? ""}|${session?.tokens?.input ?? 0}|${session?.tokens?.output ?? 0}|${session?.tokens?.cache?.read ?? 0}|${session?.time?.idle ?? 0}|${session?.time?.updated ?? 0}`
-      if (key === lastKey) return
+      if (key === lastKey || inFlight || Date.now() - lastRefreshAt < 750) return
       void refresh(sessionID, key)
+    }
+
+    let scheduledTick: any
+    const scheduleTick = () => {
+      if (scheduledTick) return
+      scheduledTick = setTimeout(() => {
+        scheduledTick = undefined
+        tick()
+      }, 150)
+      if (typeof scheduledTick?.unref === "function") scheduledTick.unref()
     }
 
     const timer = setInterval(tick, 1200)
@@ -775,7 +961,7 @@ export default {
       const grid = Array.from({ length: height }, () =>
         Array.from({ length: width }, () => ({ ch: " ", fg: muted, bg: undefined as string | undefined })),
       )
-      const rects = squarify(items.map((item) => item.value), mapWidth, height)
+      const rects = layoutTreemap(items.map((item) => item.value), mapWidth, height)
       items.forEach((item, index) => {
         const rect = rects[index]
         if (!rect) return
@@ -791,10 +977,16 @@ export default {
           }
         }
         const text = charWidth(item.label) <= w - 2 ? item.label : item.short && charWidth(item.short) <= w - 2 ? item.short : undefined
-        if (w >= 4 && h >= 2 && text) {
-          paint(grid, rect.x + 1, rect.y, text, labelFor(item.color), w - 2)
-          if (h >= 3 && item.sub && charWidth(item.sub) <= w - 2) {
-            paint(grid, rect.x + 1, rect.y + 1, item.sub, muted, w - 2)
+        if (w >= 4 && h >= 1 && text) {
+          const inline = item.sub ? `${text} ${item.sub}` : undefined
+          if (h === 1 && inline && charWidth(inline) <= w - 2) {
+            // One content row: keep the value visible next to the name.
+            paint(grid, rect.x + 1, rect.y, inline, labelFor(item.color), w - 2)
+          } else {
+            paint(grid, rect.x + 1, rect.y, text, labelFor(item.color), w - 2)
+            if (h >= 2 && item.sub && charWidth(item.sub) <= w - 2) {
+              paint(grid, rect.x + 1, rect.y + 1, item.sub, muted, w - 2)
+            }
           }
         }
       })
@@ -870,6 +1062,16 @@ export default {
       return rows
     }
 
+    // Buckets are local tokenizer estimates (they can exceed the provider-measured
+    // occupancy). Scale them to the measured `used` so tile areas, token labels and
+    // percentages all share one denominator and add up to 100%.
+    const composition = (data: Snapshot) => {
+      const scale = data.bucketTotal > 0 && data.used > 0 ? data.used / data.bucketTotal : 1
+      return [...data.buckets]
+        .sort((a, b) => b.tokens - a.tokens)
+        .map((bucket) => ({ ...bucket, tokens: bucket.tokens * scale }))
+    }
+
     // ---- footer: rounds/steps · speed · output · cache hit · cost · context ----
     const footer = context.ui.slot({
       append: "prompt.footer.status",
@@ -883,7 +1085,7 @@ export default {
           `输出${compact(data.output)}`,
           `缓存${formatPercent(data.cacheSessionPct)}`,
           data.cost > 0 ? formatCost(data.cost) : undefined,
-          `上下文 ${formatPercent(data.pct)}`,
+          `上下文${formatPercent(data.pct)}`,
         ].filter(Boolean)
         return (
           <text fg={muted} wrapMode="none">
@@ -893,7 +1095,7 @@ export default {
       },
     })
 
-    // ---- sidebar: line chart + composition treemap + key numbers (34 cells wide) ----
+    // ---- sidebar: line chart + composition strip + key numbers (34 cells wide) ----
     const SIDEBAR_WIDTH = 34
     const sidebar = context.ui.slot({
       prepend: "sidebar.content",
@@ -902,24 +1104,20 @@ export default {
         const data = snapshot()
         if (!data || (sessionID && sessionID !== data.sessionID)) return null
         const status = health(data)
-        const sorted = [...data.buckets].sort((a, b) => b.tokens - a.tokens)
-        const colorFor = new Map<string, any>()
-        sorted.forEach((bucket, index) => colorFor.set(bucket.id, palette(index)))
+        const sorted = composition(data)
         const shown = sorted.slice(0, 3)
         const shownSum = shown.reduce((sum, bucket) => sum + bucket.tokens, 0)
-        const rest = Math.max(0, data.used - shownSum)
+        const rest = sorted.length > 3 ? Math.max(0, data.used - shownSum) : 0
         const remaining = Math.max(0, data.limit - data.used)
         const high = data.spark.length > 0 ? Math.max(...data.spark) : 0
         const low = data.spark.length > 0 ? Math.min(...data.spark) : 0
-        const tiles = [
-          ...shown.map((bucket) => ({
-            label: BUCKET_LABELS[bucket.id] ?? bucket.id,
-            value: bucket.tokens,
-            color: colorFor.get(bucket.id) ?? faint,
-          })),
-          ...(rest > 1 ? [{ label: "其他", value: rest, color: palette(3) }] : []),
-        ]
-        const total = Math.max(1, tiles.reduce((sum, tile) => sum + tile.value, 0))
+        const rawTiles = [
+          ...shown.map((bucket) => ({ label: BUCKET_LABELS[bucket.id] ?? bucket.id, value: bucket.tokens })),
+          ...(rest > 1 ? [{ label: "其他", value: rest }] : []),
+        ].sort((a, b) => b.value - a.value)
+        const tiles = rawTiles.map((tile, index) => ({ ...tile, color: palette(index) }))
+        const widths = allocateWidths(tiles.map((tile) => tile.value), SIDEBAR_WIDTH)
+        const shares = percentShares(tiles.map((tile) => tile.value))
         return (
           <box flexDirection="column" flexShrink={0}>
             <box flexDirection="row">
@@ -936,25 +1134,21 @@ export default {
               <>
                 {[0, 1].map(() => (
                   <box flexDirection="row">
-                    {tiles.map((tile, index) => {
-                      const before = tiles.slice(0, index).reduce((sum, item) => sum + item.value, 0)
-                      const after = before + tile.value
-                      const start = Math.round((before / total) * SIDEBAR_WIDTH)
-                      const end = index === tiles.length - 1 ? SIDEBAR_WIDTH : Math.round((after / total) * SIDEBAR_WIDTH)
-                      return (
+                    {tiles.map((tile, index) =>
+                      widths[index] > 0 ? (
                         <text fg={tile.color} wrapMode="none">
-                          {"█".repeat(Math.max(1, end - start))}
+                          {"█".repeat(widths[index])}
                         </text>
-                      )
-                    })}
+                      ) : null,
+                    )}
                   </box>
                 ))}
-                {tiles.map((tile) => (
+                {tiles.map((tile, index) => (
                   <box flexDirection="row">
                     <text fg={tile.color} wrapMode="none">{"● "}</text>
-                    <text fg={base} wrapMode="none">{padRight(clip(tile.label, 10), 10)}</text>
+                    <text fg={base} wrapMode="none">{padRight(clip(tile.label, 11), 11)}</text>
                     <text fg={muted} wrapMode="none">{padLeft(compact(tile.value), 6)}</text>
-                    <text fg={faint} wrapMode="none">{padLeft(`${Math.round(ratio(tile.value, data.used) * 100)}%`, 5)}</text>
+                    <text fg={faint} wrapMode="none">{padLeft(`${shares[index]}%`, 5)}</text>
                   </box>
                 ))}
               </>
@@ -973,7 +1167,7 @@ export default {
                 <text fg={muted} wrapMode="none">{clip(`${meterShort(data.go.go.weekly, "周")} · ${meterShort(data.go.go.monthly, "月")}`, SIDEBAR_WIDTH)}</text>
               </>
             ) : null}
-            <text fg={muted} wrapMode="none">{`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(0)} tok/s` : "—"}`}</text>
+            <text fg={muted} wrapMode="none">{clip(`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(0)} tok/s` : "—"}`, SIDEBAR_WIDTH)}</text>
           </box>
         )
       },
@@ -992,37 +1186,33 @@ export default {
         const barWidth = width - 8
         const main = fillBar(data.used, data.limit, barWidth)
         const triggerAt = data.trigger ? Math.max(0, Math.min(barWidth, Math.round(ratio(data.trigger, data.limit) * barWidth))) : -1
-        const sorted = [...data.buckets].sort((a, b) => b.tokens - a.tokens)
-        const colorFor = new Map<string, any>()
-        sorted.forEach((bucket, index) => colorFor.set(bucket.id, palette(index)))
+        const sorted = composition(data)
         const high = data.spark.length > 0 ? Math.max(...data.spark) : 0
         const low = data.spark.length > 0 ? Math.min(...data.spark) : 0
         const divider = "─".repeat(width)
 
-        // Treemap covers the whole window: buckets plus the unused remainder.
+        // Treemap covers the whole window: the used share is split by bucket (top three
+        // plus one aggregate) and the rest of the row stays as unused space.
         const mapWidth = width
-        const mapHeight = 13
-        const usedWidth = Math.max(28, Math.min(width - 22, Math.round((width - 1) * ratio(data.used, Math.max(1, data.limit)))))
+        const mapHeight = 12
+        const usedWidth = Math.max(1, Math.min(width - 1, Math.round((width - 1) * ratio(data.used, Math.max(1, data.limit)))))
         const asideWidth = width - usedWidth - 1
-        const mapArea = usedWidth * mapHeight
-        const tiles: Array<{ label: string; value: number; sub?: string; color: any; muted?: boolean }> = []
-        let other = 0
-        sorted.forEach((bucket, index) => {
-          const cells = (bucket.tokens / Math.max(1, data.limit)) * mapArea
-          if (index < 4 && cells >= 10) {
-            tiles.push({
-              label: BUCKET_LABELS[bucket.id] ?? bucket.id,
-              short: BUCKET_SHORT[bucket.id] ?? bucket.id,
-              value: bucket.tokens,
-              sub: `${compact(bucket.tokens)} ${Math.round(ratio(bucket.tokens, data.used) * 100)}%`,
-              color: colorFor.get(bucket.id) ?? faint,
-            })
-          } else {
-            other += bucket.tokens
-          }
-        })
-        if (other > 1) tiles.push({ label: "其他", value: other, sub: compact(other), color: palette(tiles.length) })
-        const ordered = [...tiles].sort((a, b) => b.value - a.value)
+        const top = sorted.slice(0, 3)
+        const rest = sorted.slice(3).reduce((sum, bucket) => sum + bucket.tokens, 0)
+        const rawTiles = [
+          ...top.map((bucket) => ({
+            label: BUCKET_LABELS[bucket.id] ?? bucket.id,
+            short: BUCKET_SHORT[bucket.id] ?? bucket.id,
+            value: bucket.tokens,
+          })),
+          ...(rest > 1 ? [{ label: "其他", short: "其他", value: rest }] : []),
+        ].sort((a, b) => b.value - a.value)
+        const tileShares = percentShares(rawTiles.map((tile) => tile.value))
+        const ordered = rawTiles.map((tile, index) => ({
+          ...tile,
+          color: palette(index),
+          sub: `${compact(tile.value)} ${tileShares[index]}%`,
+        }))
         const chips = [
           ...ordered.map((tile) => ({ label: tile.label, value: compact(tile.value), color: tile.color })),
           { label: "剩余", value: compact(remaining), color: faint },
@@ -1033,7 +1223,7 @@ export default {
               <text fg={base} wrapMode="none">{"用量详情"}</text>
               <text fg={faint} wrapMode="none">{"   esc 关闭"}</text>
             </box>
-            <text fg={faint} wrapMode="none">{clip(data.model ?? "未知模型", width)}</text>
+            <text fg={muted} wrapMode="none">{clip(data.model ?? "未知模型", width)}</text>
             <text fg={border} wrapMode="none">{divider}</text>
 
             <text fg={base} wrapMode="none">{"上下文窗口"}</text>
@@ -1051,10 +1241,9 @@ export default {
               {clip(`自动压缩线 ${data.trigger ? compact(data.trigger) : "—"} · 剩余 ${compact(remaining)}（${formatPercent(ratio(remaining, data.limit) * 100)}）`, width)}
             </text>
 
-            <text fg={faint} wrapMode="none"> </text>
             <text fg={base} wrapMode="none">{`上下文增长 · 近 ${data.spark.length} 步`}</text>
             <text fg={faint} wrapMode="none">{clip(`每步 = 该步实际发出的提示词 token`, width)}</text>
-            {chartRows(data.spark, width, 5, { chart: palette(0), label: muted, axis: border })}
+            {chartRows(data.spark, width, 4, { chart: palette(0), label: muted, axis: border })}
             <text fg={faint} wrapMode="none">{clip(`高 ${compact(high)} · 低 ${compact(low)}`, width)}</text>
 
             <text fg={border} wrapMode="none">{divider}</text>
@@ -1106,9 +1295,8 @@ export default {
               <text fg={faint} wrapMode="none">{clip("OpenCode Go 额度 · 未登录 Console 或暂不可用", width)}</text>
             ) : null}
 
-            <text fg={faint} wrapMode="none"> </text>
-            <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入", width)}</text>
-            <text fg={faint} wrapMode="none">{clip("说明 · 速率 = (输出+推理) / 生成耗时，与内置一致", width)}</text>
+            <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", width)}</text>
+            <text fg={faint} wrapMode="none">{clip("说明 · 速率 = (输出+推理) / 生成耗时（不含工具时间）", width)}</text>
           </box>
         )
       },
@@ -1149,13 +1337,14 @@ export default {
         type === "session.execution.succeeded" ||
         type === "session.idle"
       ) {
-        tick()
+        scheduleTick()
       }
     })
 
     onCleanup(() => {
       disposed = true
       clearInterval(timer)
+      if (scheduledTick) clearTimeout(scheduledTick)
       for (const handle of [footer, sidebar, panelSlot, keymap, unlisten]) {
         if (typeof handle === "function") handle()
       }
