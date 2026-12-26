@@ -11,7 +11,7 @@
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-MIT-eab308?style=flat-square" alt="许可证 · MIT"></a>
   <img src="https://img.shields.io/badge/OpenCode-2.6%2B-3776ab?style=flat-square" alt="OpenCode 2.6+">
-  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.3.3-16a34a?style=flat-square" alt="版本 · 0.3.3">
+  <img src="https://img.shields.io/badge/%E7%89%88%E6%9C%AC-0.3.4-16a34a?style=flat-square" alt="版本 · 0.3.4">
 </p>
 
 </div>
@@ -33,7 +33,7 @@
   <img src="docs/images/footer-light.svg" width="100%" alt="底栏状态行：23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · 上下文56.4%">
 </picture>
 
-**右侧边栏**（常驻，34 列）：只放核心信息——占用百分比与健康状态、近 16 步上下文曲线、单行占比条和四项短图例（Shell / 推理 / 其他 / Code）；使用 OpenCode Go 时再加三条官方额度进度条（16 格半高块，长度、粗细一致）。缓存明细、费用、轮次速率、剩余 token 等在底栏和 `/ctx` 里，侧栏只占约 15 行（Go）/ 11 行（非 Go），不挤占其他插件。
+**右侧边栏**（常驻，34 列）：只放核心信息——占用百分比与健康状态、近 16 步上下文曲线、单行占比条和四项短图例（Shell / 推理 / 其他 / Code）；使用 OpenCode Go 时再加三条官方额度进度条（侧栏 12 格窄条，长度、粗细一致；`/ctx` 里展开为 16 格）。缓存明细、费用、轮次速率、剩余 token 等在底栏和 `/ctx` 里，侧栏只占约 15 行（Go）/ 11 行（非 Go），不挤占其他插件。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/sidebar-dark.svg">
@@ -149,7 +149,7 @@
 - 缓存命中 = 缓存读 / (输入 + 缓存读 + 缓存写)
 - 构成分桶按 token 数降序，侧栏取前三项 + 「其他」，详情面板取前三项 + 「其他」共四块 + 剩余空间；`estimatedTotal`（本地估算）与 `window.measured`（provider 实测）可能相差约一成，展示时把分桶折算到实测占用 `used`，因此面积、token 与百分比共用同一个分母（整数百分比用最大余数法合计 100%）
 - 费用只统计非 Go 的已完成 assistant 消息：OpenCode 报告的 `cost > 0` 直接用；报告为 0 时用该消息模型的 `cost` 表按 token 兜底；OpenCode Go 的消息一律计 0 且当前模型为 Go 时隐藏费用
-- 额度进度直接用接口返回的官方 `percent`（已用百分比）画 16 格进度条：统一用半高块 `▄`（已用 = 主题首色，轨道 = 主题边框色），行高 1、全部等长等粗，上下行之间自然留出半格空隙，不会粘连成阶梯；`已用 = round(percent)`，填充格数 `round(已用% × 16)`，非零至少 1 格；`limited=true` 时显示「已用尽」并用主题红色
+- 额度进度直接用接口返回的官方 `percent`（已用百分比）画进度条：统一用半高块 `▄`（已用 = 主题首色，轨道 = 主题边框色），行高 1、全部等长等粗，上下行之间自然留出半格空隙，不会粘连成阶梯；侧栏用更窄的 12 格（不占满宽度），`/ctx` 面板用 16 格；`已用 = round(percent)`，填充格数 `round(已用% × 格数)`，非零至少 1 格；`limited=true` 时显示「已用尽」并用主题红色
 - 当前供应商取自上下文窗口的模型（缺失时回退到最新一条 assistant 消息）；会话换模型后会重新刷新
 - 速率是生成速度，不是墙钟速度：只累计首 token 到流结束或回退窗口，不含工具执行和排队；轮次边界与内置一致（遇到 `user` / `synthetic` 或 `idle` 断开）；新一步还在生成时继续显示上一条已完成消息的速率，不闪成空值
 - 轮次/步数与费用来自一次分页聚合缓存（最多保留 8 个会话）；会话回退（throughSeq 变小）时重建；请求失败时退回内存窗口估算，15 秒后重试

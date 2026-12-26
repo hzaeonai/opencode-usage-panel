@@ -28,15 +28,15 @@
 <text x="328.2" y="249.0" fill="#E4E6EE" font-size="13.2" font-weight="400" text-anchor="start">Code</text>
 <text x="409.2" y="249.0" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
 <text x="195.4" y="281.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="242.88" y="275.54648" width="126.71999999999998" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
-<rect x="242.88" y="275.54648" width="15.839999999999998" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
-<text x="373.6" y="281.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">11%</text>
+<rect x="242.88" y="275.54648" width="95.03999999999999" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
+<rect x="242.88" y="275.54648" width="7.919999999999999" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
+<text x="341.9" y="281.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">11%</text>
 <text x="195.4" y="302.5" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="242.88" y="296.93048" width="126.71999999999998" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
-<rect x="242.88" y="296.93048" width="55.43999999999999" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
-<text x="373.6" y="302.5" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
+<rect x="242.88" y="296.93048" width="95.03999999999999" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
+<rect x="242.88" y="296.93048" width="39.599999999999994" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
+<text x="341.9" y="302.5" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
 <text x="195.4" y="323.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="242.88" y="318.31448" width="126.71999999999998" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
-<rect x="242.88" y="318.31448" width="55.43999999999999" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
-<text x="373.6" y="323.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">45%</text>
+<rect x="242.88" y="318.31448" width="95.03999999999999" height="8.553600000000001" rx="1.8817920000000004" fill="#323645"/>
+<rect x="242.88" y="318.31448" width="39.599999999999994" height="8.553600000000001" rx="4.276800000000001" fill="#F1C97A"/>
+<text x="341.9" y="323.9" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">45%</text>
 </svg>

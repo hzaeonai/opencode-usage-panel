@@ -205,8 +205,8 @@ def sidebar(theme, path):
             y += lh * 0.95
 
         y += lh * 0.55
-        y = quota_rows(s, x, y, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
-                       theme, size, lh)
+        y = quota_rows(s, x, y, [("Go 5h", 11, 1, ""), ("Go 周", 44, 5, ""), ("Go 月", 45, 5, "")],
+                       theme, size, lh, bar_cells=12)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -422,8 +422,8 @@ def hero(theme, path):
             s.text(cx + 15, cy, cells[idx][0], theme["ink"], 13)
             s.text(cx + 84, cy, cells[idx][1], theme["muted"], 13, 400, "end")
     ly += 54
-    ly = quota_rows(s, sx, ly, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
-                    theme, 13, 20)
+    ly = quota_rows(s, sx, ly, [("Go 5h", 11, 1, ""), ("Go 周", 44, 5, ""), ("Go 月", 45, 5, "")],
+                    theme, 13, 20, bar_cells=12)
 
     fy = h - pad - 30
     s.line(pad, fy - 20, w - pad, fy - 20, theme["border"])

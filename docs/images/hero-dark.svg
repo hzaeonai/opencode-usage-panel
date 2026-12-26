@@ -42,17 +42,17 @@
 <text x="903.0" y="308.0" fill="#E4E6EE" font-size="13" font-weight="400" text-anchor="start">Code</text>
 <text x="972.0" y="308.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="end">11%</text>
 <text x="716.0" y="342.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="762.8" y="336.54" width="124.8" height="8.0" rx="1.76" fill="#323645"/>
-<rect x="762.8" y="336.54" width="15.6" height="8.0" rx="4.0" fill="#F1C97A"/>
-<text x="891.6" y="342.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">11%</text>
+<rect x="762.8" y="336.54" width="93.6" height="8.0" rx="1.76" fill="#323645"/>
+<rect x="762.8" y="336.54" width="7.8" height="8.0" rx="4.0" fill="#F1C97A"/>
+<text x="860.4" y="342.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">11%</text>
 <text x="716.0" y="362.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="762.8" y="356.54" width="124.8" height="8.0" rx="1.76" fill="#323645"/>
-<rect x="762.8" y="356.54" width="54.6" height="8.0" rx="4.0" fill="#F1C97A"/>
-<text x="891.6" y="362.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">44%</text>
+<rect x="762.8" y="356.54" width="93.6" height="8.0" rx="1.76" fill="#323645"/>
+<rect x="762.8" y="356.54" width="39.0" height="8.0" rx="4.0" fill="#F1C97A"/>
+<text x="860.4" y="362.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">44%</text>
 <text x="716.0" y="382.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="762.8" y="376.54" width="124.8" height="8.0" rx="1.76" fill="#323645"/>
-<rect x="762.8" y="376.54" width="54.6" height="8.0" rx="4.0" fill="#F1C97A"/>
-<text x="891.6" y="382.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">45%</text>
+<rect x="762.8" y="376.54" width="93.6" height="8.0" rx="1.76" fill="#323645"/>
+<rect x="762.8" y="376.54" width="39.0" height="8.0" rx="4.0" fill="#F1C97A"/>
+<text x="860.4" y="382.0" fill="#A7AEC0" font-size="13" font-weight="400" text-anchor="start">45%</text>
 <line x1="24.0" y1="466.0" x2="1096.0" y2="466.0" stroke="#323645" stroke-width="1"/>
 <text x="64.0" y="494.0" fill="#767D90" font-size="13" font-weight="400" text-anchor="start">esc interrupt</text>
 <text x="1056.0" y="494.0" fill="#A7AEC0" font-size="13.5" font-weight="400" text-anchor="end">23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · 上下文56.4%</text>

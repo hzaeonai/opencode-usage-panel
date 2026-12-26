@@ -1164,14 +1164,14 @@ export default {
                   ["Go 月 ", data.go.go.monthly],
                 ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
                   const used = meterUsed(meter)
-                  const cells = quotaCells(used, 16)
+                  const cells = quotaCells(used, 12)
                   const fill = meter?.limited ? hue("red") : palette(0)
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
                       <text fg={fill} wrapMode="none">{"▄".repeat(cells)}</text>
-                      <text fg={border} wrapMode="none">{"▄".repeat(16 - cells)}</text>
-                      <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
+                      <text fg={border} wrapMode="none">{"▄".repeat(12 - cells)}</text>
+                      <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 4)}</text>
                     </box>
                   )
                 })}
