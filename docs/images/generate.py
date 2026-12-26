@@ -12,12 +12,12 @@ FONT = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Hiragino 
 
 LIGHT = dict(
     bg="#F1F2F4", panel="#FAFAFB", ink="#26262B", muted="#54545C", faint="#85858C",
-    border="#D9DAE0", ramp=["#3674A5", "#4C86B5", "#6498C3", "#7EAACF"],
+    border="#D9DAE0", ramp=["#7D3C5A", "#B65B3B", "#C9872A", "#D9B36C"],
     empty="#E3E5EA", dot="#B6BAC2", green="#2E7D4F", yellow="#8A6A12", shell="#E8EAEE",
 )
 DARK = dict(
     bg="#16181F", panel="#1D2029", ink="#E4E6EE", muted="#A7AEC0", faint="#767D90",
-    border="#323645", ramp=["#C9E2F7", "#ADCFED", "#92BDE2", "#77ABD7"],
+    border="#323645", ramp=["#F1C97A", "#E3A458", "#D5856A", "#B2657C"],
     empty="#242733", dot="#4C5162", green="#7FD6A0", yellow="#E0C070", shell="#232733",
 )
 
@@ -33,7 +33,7 @@ REMAIN_PCT = "43.6%"
 USED_PCT = "56.4%"
 HIGH = "563.4k"
 LOW = "543.7k"
-FOOTER_STATUS = "23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · $0.727 · 上下文56.4%"
+FOOTER_STATUS = "23轮/606步 · 194t/s · 输出237.3k · 缓存96.9% · 上下文56.4%"
 
 
 def esc(text: str) -> str:
@@ -133,6 +133,23 @@ def frame(s, x, y, w, h, theme):
     s.rect(x, y, w, h, theme["panel"], 12, theme["border"])
 
 
+def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=10):
+    """Draw quota progress bars: rows = (label, percent, filled cells, suffix)."""
+    cw = size * 0.6
+    label_w = label_cells * cw
+    bar_w = bar_cells * (cw + 0.5)
+    for label, pct, cells, suffix in rows:
+        s.text(x, y, label, theme["muted"], size)
+        for cell in range(bar_cells):
+            active = cell < cells
+            s.rect(x + label_w + cell * (cw + 0.5), y - size * 0.8, cw - 0.8, size * 0.86,
+                   theme["ramp"][0] if active else theme["border"], 1.5)
+        text = suffix if suffix else f"{pct}%"
+        s.text(x + label_w + bar_w + 4, y, text, theme["muted"], size)
+        y += lh
+    return y
+
+
 def sidebar(theme, path):
     size = 13.2
     cw = size * 0.6
@@ -185,12 +202,8 @@ def sidebar(theme, path):
         y += lh * 1.35
         s.text(x, y, "缓存命中 96.9% · 读 132.9m", theme["muted"], size)
         y += lh
-        s.text(x, y, "费用 $0.727 · Go 计价", theme["muted"], size)
-        y += lh
-        s.text(x, y, "Go 额度 5h 剩 92%", theme["muted"], size)
-        y += lh
-        s.text(x, y, "周 剩 57% · 月 剩 56%", theme["muted"], size)
-        y += lh
+        y = quota_rows(s, x, y, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
+                       theme, size, lh)
         s.text(x, y, "23 轮 · 606 步 · 194 tok/s", theme["muted"], size)
         return y
 
@@ -237,7 +250,7 @@ def panel(theme, path):
         bar_h = 14
         used = 0.564
         trigger = 0.85
-        s.rect(x, y, w * used, bar_h, theme["ramp"][1])
+        s.rect(x, y, w * used, bar_h, theme["ramp"][0])
         s.rect(x + w * used, y, w * (trigger - used), bar_h, theme["empty"])
         s.rect(x + w * trigger, y, w * (1 - trigger), bar_h, tint(theme["empty"], theme["bg"], 0.5))
         s.line(x + w * used, y - 3, x + w * used, y + bar_h + 3, theme["ink"], 1.8)
@@ -325,15 +338,17 @@ def panel(theme, path):
                      "缓存读 132.9m · 缓存写 0 · 未命中 12 次",
                      "缓存命中 96.9%（最近一次 99.8%）",
                      "23 轮 · 606 步 · 194.3 tok/s",
-                     "费用 $0.727（Go 计价） · 压缩 2 次 · 当前已压缩"):
+                     "压缩 2 次 · 当前已压缩"):
             s.text(x, y, line, theme["muted"], size * 0.95)
             y += lh * 0.95
         y += lh * 0.12
-        for line in ("OpenCode Go · Personal · 5 小时 已用 8% · 剩 92% · 今天 11:47 重置",
-                     "本周 已用 43% · 剩 57% · 12月28日 08:00 重置",
-                     "本月 已用 44% · 剩 56% · 2027年1月16日 15:35 重置"):
-            s.text(x, y, line, theme["muted"], size * 0.95)
-            y += lh * 0.95
+        s.text(x, y, "OpenCode Go 官方额度 · Personal", theme["ink"], size * 0.95, 600)
+        y += lh * 0.95
+        y = quota_rows(s, x, y, [
+            ("5 小时", 9, 1, "已用 9% · 剩 91% · 今天 11:47 重置"),
+            ("本周", 43, 5, "已用 43% · 剩 57% · 12月28日 08:00 重置"),
+            ("本月", 44, 5, "已用 44% · 剩 56% · 2027年1月16日 15:35 重置"),
+        ], theme, size * 0.95, lh * 0.95, label_cells=7, bar_cells=12)
         y += lh * 0.3
         s.text(x, y, "说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", theme["faint"], size * 0.88)
         y += lh * 0.9
@@ -403,10 +418,13 @@ def hero(theme, path):
         s.text(sx + 196, ly, val, theme["muted"], 13, 400, "end")
         s.text(sx + 264, ly, pct, theme["faint"], 13, 400, "end")
         ly += 19
-    for line in ("剩余 436.4k · 43.6% 可用", "缓存命中 96.9% · 读 132.9m", "费用 $0.727 · Go 计价",
-                 "Go 额度 5h 剩 92%", "周 剩 57% · 月 剩 56%", "23 轮 · 606 步 · 194 tok/s"):
+    for line in ("剩余 436.4k · 43.6% 可用", "缓存命中 96.9% · 读 132.9m"):
         s.text(sx, ly + 4, line, theme["muted"], 13)
         ly += 20
+    ly = quota_rows(s, sx, ly + 4, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
+                    theme, 13, 20)
+    s.text(sx, ly + 4, "23 轮 · 606 步 · 194 tok/s", theme["muted"], 13)
+    ly += 20
 
     fy = h - pad - 30
     s.line(pad, fy - 20, w - pad, fy - 20, theme["border"])

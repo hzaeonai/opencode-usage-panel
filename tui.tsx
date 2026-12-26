@@ -156,25 +156,14 @@ const formatReset = (ts?: number) => {
   return date.getFullYear() === now.getFullYear() ? day : `${date.getFullYear()}年${day}`
 }
 
-// Remaining quota = 100 - used; round `used` first so 1% used never reads as 100% left.
-const goMeterLeft = (meter?: GoMeter) => {
+const meterUsed = (meter?: GoMeter) => {
   if (!meter || !Number.isFinite(meter.percent)) return undefined
-  const used = Math.max(0, Math.min(100, Math.round(meter.percent as number)))
-  return 100 - used
+  return Math.max(0, Math.min(100, Math.round(meter.percent as number)))
 }
 
-const meterShort = (meter: GoMeter | undefined, label: string) => {
-  if (!meter || !Number.isFinite(meter.percent)) return `${label} —`
-  if (meter.limited) return `${label} 已用尽`
-  return `${label} 剩 ${goMeterLeft(meter)}%`
-}
-
-const meterSummary = (meter: GoMeter | undefined) => {
-  if (!meter || !Number.isFinite(meter.percent)) return "—"
-  const used = Math.max(0, Math.min(100, Math.round(meter.percent as number)))
-  const reset = meter.resetsAt ? ` · ${formatReset(meter.resetsAt)} 重置` : ""
-  const state = meter.limited ? "已用尽" : `剩 ${100 - used}%`
-  return `已用 ${used}% · ${state}${reset}`
+const quotaCells = (used: number | undefined, width: number) => {
+  if (used === undefined || used <= 0) return 0
+  return Math.max(1, Math.min(width, Math.round((used / 100) * width)))
 }
 
 // Cost tables mirror the host: `cost` entries are USD per million tokens,
@@ -509,6 +498,8 @@ const percentShares = (values: number[]) => {
 }
 
 const messageCost = (message: any, models: any[]) => {
+  // OpenCode Go is a subscription: its cost is not shown, only the official quota progress.
+  if (message?.model?.providerID === "opencode-go") return 0
   const reported = Number(message?.cost)
   if (Number.isFinite(reported) && reported > 0) return reported
   const table = findModel(models, message?.model?.providerID, message?.model?.id)?.cost
@@ -552,7 +543,7 @@ const buildSnapshot = (
   const providerID = window?.model?.providerID ?? lastAssistant?.model?.providerID
   const isGo = providerID === "opencode-go"
   const cost = Math.max(0, stats.cost)
-  const showCost = isGo || cost > 0
+  const showCost = !isGo && cost > 0
   const go =
     limits && typeof limits === "object"
       ? { workspace: limits.workspace, go: limits.go ?? undefined }
@@ -618,11 +609,11 @@ export default {
     let faintHex = bgHex
     let emptyBg = bgHex
 
-    // One-hue ramp ordered by size: darkest (light theme) / lightest (dark theme) first.
-    // Lightness carries the ranking, so the bar reads as one unit instead of four
-    // coloured blocks, and it stays readable with any colour vision deficiency.
-    const LIGHT_RAMP = ["#3674a5", "#4c86b5", "#6498c3", "#7eaacf", "#99bcdb", "#b3cee7"]
-    const DARK_RAMP = ["#c9e2f7", "#adcfed", "#92bde2", "#77abd7", "#6198c6", "#4f86b3"]
+    // Warm dusk ramp ordered by size: deepest (light theme) / brightest (dark theme) first.
+    // Plum -> terracotta -> amber -> sand keeps lightness monotonic, so the bar reads as
+    // one unit, works with any colour vision deficiency, and stays warm instead of cold.
+    const LIGHT_RAMP = ["#7d3c5a", "#b65b3b", "#c9872a", "#d9b36c"]
+    const DARK_RAMP = ["#f1c97a", "#e3a458", "#d5856a", "#b2657c"]
     const palette = (index: number) => CB_RAMP[Math.min(index, CB_RAMP.length - 1)]
     const labelFor = (color: any) => mixHex(toHex(color) ?? surfaceHex, toHex(base) ?? surfaceHex, 0.72)
     const hue = (name: string) => theme.hue?.[name]?.[mode] ?? theme.hue?.[name]?.["400"] ?? base
@@ -1084,7 +1075,7 @@ export default {
           data.tps ? `${data.tps.toFixed(0)}t/s` : undefined,
           `输出${compact(data.output)}`,
           `缓存${formatPercent(data.cacheSessionPct)}`,
-          data.cost > 0 ? formatCost(data.cost) : undefined,
+          data.showCost && data.cost > 0 ? formatCost(data.cost) : undefined,
           `上下文${formatPercent(data.pct)}`,
         ].filter(Boolean)
         return (
@@ -1159,14 +1150,27 @@ export default {
             <text fg={faint} wrapMode="none"> </text>
             <text fg={muted} wrapMode="none">{clip(`缓存命中 ${formatPercent(data.cacheSessionPct)} · 读 ${compact(data.cacheRead)}`, SIDEBAR_WIDTH)}</text>
             {data.showCost ? (
-              <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}${data.isGo ? " · Go 计价" : ""}`, SIDEBAR_WIDTH)}</text>
+              <text fg={muted} wrapMode="none">{clip(`费用 ${formatCost(data.cost)}`, SIDEBAR_WIDTH)}</text>
             ) : null}
-            {data.isGo && data.go?.go ? (
-              <>
-                <text fg={muted} wrapMode="none">{clip(`Go 额度 ${meterShort(data.go.go.rolling, "5h")}`, SIDEBAR_WIDTH)}</text>
-                <text fg={muted} wrapMode="none">{clip(`${meterShort(data.go.go.weekly, "周")} · ${meterShort(data.go.go.monthly, "月")}`, SIDEBAR_WIDTH)}</text>
-              </>
-            ) : null}
+            {data.isGo && data.go?.go
+              ? ([
+                  ["Go 5h ", data.go.go.rolling],
+                  ["Go 周 ", data.go.go.weekly],
+                  ["Go 月 ", data.go.go.monthly],
+                ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
+                  const used = meterUsed(meter)
+                  const cells = quotaCells(used, 10)
+                  const fill = meter?.limited ? hue("red") : palette(0)
+                  return (
+                    <box flexDirection="row">
+                      <text fg={muted} wrapMode="none">{label}</text>
+                      <text fg={fill} wrapMode="none">{"█".repeat(cells)}</text>
+                      <text fg={border} wrapMode="none">{"░".repeat(10 - cells)}</text>
+                      <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
+                    </box>
+                  )
+                })
+              : null}
             <text fg={muted} wrapMode="none">{clip(`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(0)} tok/s` : "—"}`, SIDEBAR_WIDTH)}</text>
           </box>
         )
@@ -1233,8 +1237,8 @@ export default {
               <text fg={status.fg} wrapMode="none">{`  ${formatPercent(data.pct)} · ${status.label}`}</text>
             </box>
             <box flexDirection="row">
-              <text fg={status.fg} wrapMode="none">{triggerAt > 0 ? main.head.slice(0, triggerAt) : main.head}</text>
-              {triggerAt > 0 ? <text fg={palette(3)} wrapMode="none">{"│"}</text> : null}
+              <text fg={palette(0)} wrapMode="none">{triggerAt > 0 ? main.head.slice(0, triggerAt) : main.head}</text>
+              {triggerAt > 0 ? <text fg={base} wrapMode="none">{"│"}</text> : null}
               <text fg={faint} wrapMode="none">{triggerAt > 0 ? main.tail.slice(1) : main.tail}</text>
             </box>
             <text fg={muted} wrapMode="none">
@@ -1272,7 +1276,7 @@ export default {
             <text fg={muted} wrapMode="none">{clip(`${data.rounds} 轮 · ${data.steps} 步 · ${data.tps ? `${data.tps.toFixed(1)} tok/s` : "速率 —"}`, width)}</text>
             {(() => {
               const compaction = `压缩 ${data.compactionCount} 次${data.compacted ? " · 当前已压缩" : ""}`
-              const fee = data.showCost ? `费用 ${formatCost(data.cost)}${data.isGo ? "（Go 计价）" : ""}` : undefined
+              const fee = data.showCost ? `费用 ${formatCost(data.cost)}` : undefined
               const text = [fee, compaction].filter(Boolean).join(" · ")
               return (
                 <text fg={muted} wrapMode="none">
@@ -1280,19 +1284,41 @@ export default {
                 </text>
               )
             })()}
-            {data.isGo && data.go?.go ? (
+            {data.isGo ? (
               <>
                 <text fg={base} wrapMode="none">
-                  {clip(
-                    `${data.go?.workspace?.name ? `OpenCode Go · ${data.go.workspace.name}` : "OpenCode Go"} · 5 小时 ${meterSummary(data.go.go.rolling)}`,
-                    width,
-                  )}
+                  {clip(`OpenCode Go 官方额度${data.go?.workspace?.name ? ` · ${data.go.workspace.name}` : ""}`, width)}
                 </text>
-                <text fg={muted} wrapMode="none">{clip(`本周 ${meterSummary(data.go.go.weekly)}`, width)}</text>
-                <text fg={muted} wrapMode="none">{clip(`本月 ${meterSummary(data.go.go.monthly)}`, width)}</text>
+                {data.go?.go ? (
+                  ([
+                    ["5 小时", data.go.go.rolling],
+                    ["本周", data.go.go.weekly],
+                    ["本月", data.go.go.monthly],
+                  ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
+                    const used = meterUsed(meter)
+                    const barCells = 12
+                    const cells = quotaCells(used, barCells)
+                    const fill = meter?.limited ? hue("red") : palette(0)
+                    const state =
+                      used === undefined
+                        ? "—"
+                        : meter?.limited
+                          ? `已用 ${used}% · 已用尽`
+                          : `已用 ${used}% · 剩 ${100 - used}%`
+                    const reset = meter?.resetsAt ? ` · ${formatReset(meter.resetsAt)} 重置` : ""
+                    return (
+                      <box flexDirection="row">
+                        <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
+                        <text fg={fill} wrapMode="none">{"█".repeat(cells)}</text>
+                        <text fg={border} wrapMode="none">{"░".repeat(barCells - cells)}</text>
+                        <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 19))}</text>
+                      </box>
+                    )
+                  })
+                ) : (
+                  <text fg={faint} wrapMode="none">{clip("未登录 OpenCode Console 或额度暂不可用", width)}</text>
+                )}
               </>
-            ) : data.isGo ? (
-              <text fg={faint} wrapMode="none">{clip("OpenCode Go 额度 · 未登录 Console 或暂不可用", width)}</text>
             ) : null}
 
             <text fg={faint} wrapMode="none">{clip("说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", width)}</text>
