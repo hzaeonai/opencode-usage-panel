@@ -133,17 +133,18 @@ def frame(s, x, y, w, h, theme):
     s.rect(x, y, w, h, theme["panel"], 12, theme["border"])
 
 
-def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=10):
-    """Draw quota progress bars: rows = (label, percent, filled cells, suffix)."""
+def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
+    """Draw slim progress lines: rows = (label, percent, filled cells, suffix)."""
     cw = size * 0.6
     label_w = label_cells * cw
-    bar_w = bar_cells * (cw + 0.5)
+    bar_w = bar_cells * cw
+    thickness = max(2.5, size * 0.2)
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        for cell in range(bar_cells):
-            active = cell < cells
-            s.rect(x + label_w + cell * (cw + 0.5), y - size * 0.8, cw - 0.8, size * 0.86,
-                   theme["ramp"][0] if active else theme["border"], 1.5)
+        cy = y - size * 0.34
+        s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness / 2)
+        if cells > 0:
+            s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
         text = suffix if suffix else f"{pct}%"
         s.text(x + label_w + bar_w + 4, y, text, theme["muted"], size)
         y += lh
@@ -181,15 +182,14 @@ def sidebar(theme, path):
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
         y += lh * 0.55
-        bar_h = 10
+        bar_h = 14
         total = sum(item[3] for item in ITEMS)
-        for row in range(2):
-            bx = x
-            for i, item in enumerate(ITEMS):
-                seg = colw * item[3] / total
-                s.rect(bx, y + row * (bar_h + 3), seg, bar_h, theme["ramp"][i])
-                bx += seg
-        y += 2 * bar_h + 3 + lh * 0.62
+        bx = x
+        for i, item in enumerate(ITEMS):
+            seg = colw * item[3] / total
+            s.rect(bx, y, seg, bar_h, theme["ramp"][i])
+            bx += seg
+        y += bar_h + lh * 0.62
 
         cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
         cell_w = 12 * cw
@@ -205,7 +205,7 @@ def sidebar(theme, path):
             y += lh * 0.95
 
         y += lh * 0.35
-        y = quota_rows(s, x, y, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
+        y = quota_rows(s, x, y, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
                        theme, size, lh)
         return y
 
@@ -347,10 +347,10 @@ def panel(theme, path):
         s.text(x, y, "OpenCode Go 官方额度 · Personal", theme["ink"], size * 0.95, 600)
         y += lh * 0.95
         y = quota_rows(s, x, y, [
-            ("5 小时", 9, 1, "已用 9% · 剩 91% · 今天 11:47 重置"),
-            ("本周", 43, 5, "已用 43% · 剩 57% · 12月28日 08:00 重置"),
-            ("本月", 44, 5, "已用 44% · 剩 56% · 2027年1月16日 15:35 重置"),
-        ], theme, size * 0.95, lh * 0.95, label_cells=7, bar_cells=12)
+            ("5 小时", 11, 2, "已用 11% · 剩 89% · 今天 11:47 重置"),
+            ("本周", 44, 7, "已用 44% · 剩 56% · 12月28日 08:00 重置"),
+            ("本月", 45, 7, "已用 45% · 剩 55% · 2027年1月16日 15:35 重置"),
+        ], theme, size * 0.95, lh * 0.95, label_cells=7)
         y += lh * 0.3
         s.text(x, y, "说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算", theme["faint"], size * 0.88)
         y += lh * 0.9
@@ -422,7 +422,7 @@ def hero(theme, path):
             s.text(cx + 15, cy, cells[idx][0], theme["ink"], 13)
             s.text(cx + 84, cy, cells[idx][1], theme["muted"], 13, 400, "end")
     ly += 54
-    ly = quota_rows(s, sx, ly, [("Go 5h", 9, 1, ""), ("Go 周", 43, 4, ""), ("Go 月", 44, 4, "")],
+    ly = quota_rows(s, sx, ly, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
                     theme, 13, 20)
 
     fy = h - pad - 30

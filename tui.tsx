@@ -1122,17 +1122,15 @@ export default {
             <text fg={base} wrapMode="none">{clip(`构成 · 已用 ${compact(data.used)}`, SIDEBAR_WIDTH)}</text>
             {tiles.length > 0 ? (
               <>
-                {[0, 1].map(() => (
-                  <box flexDirection="row">
-                    {tiles.map((tile, index) =>
-                      widths[index] > 0 ? (
-                        <text fg={tile.color} wrapMode="none">
-                          {"█".repeat(widths[index])}
-                        </text>
-                      ) : null,
-                    )}
-                  </box>
-                ))}
+                <box flexDirection="row">
+                  {tiles.map((tile, index) =>
+                    widths[index] > 0 ? (
+                      <text fg={tile.color} wrapMode="none">
+                        {"█".repeat(widths[index])}
+                      </text>
+                    ) : null,
+                  )}
+                </box>
                 {[0, 1].map((row) => {
                   const pair = tiles.slice(row * 2, row * 2 + 2)
                   if (pair.length === 0) return null
@@ -1165,13 +1163,13 @@ export default {
                   ["Go 月 ", data.go.go.monthly],
                 ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
                   const used = meterUsed(meter)
-                  const cells = quotaCells(used, 10)
+                  const cells = quotaCells(used, 16)
                   const fill = meter?.limited ? hue("red") : palette(0)
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
-                      <text fg={fill} wrapMode="none">{"█".repeat(cells)}</text>
-                      <text fg={border} wrapMode="none">{"░".repeat(10 - cells)}</text>
+                      <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text>
+                      <text fg={border} wrapMode="none">{"─".repeat(16 - cells)}</text>
                       <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
@@ -1302,7 +1300,7 @@ export default {
                     ["本月", data.go.go.monthly],
                   ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
                     const used = meterUsed(meter)
-                    const barCells = 12
+                    const barCells = 16
                     const cells = quotaCells(used, barCells)
                     const fill = meter?.limited ? hue("red") : palette(0)
                     const state =
@@ -1315,9 +1313,9 @@ export default {
                     return (
                       <box flexDirection="row">
                         <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
-                        <text fg={fill} wrapMode="none">{"█".repeat(cells)}</text>
-                        <text fg={border} wrapMode="none">{"░".repeat(barCells - cells)}</text>
-                        <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 19))}</text>
+                        <text fg={fill} wrapMode="none">{"━".repeat(cells)}</text>
+                        <text fg={border} wrapMode="none">{"─".repeat(barCells - cells)}</text>
+                        <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 25))}</text>
                       </box>
                     )
                   })
