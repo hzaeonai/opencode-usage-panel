@@ -28,15 +28,15 @@
 <text x="328.2" y="259.3" fill="#26262B" font-size="13.2" font-weight="400" text-anchor="start">Code</text>
 <text x="409.2" y="259.3" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="end">11%</text>
 <text x="195.4" y="291.4" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 5h</text>
-<rect x="242.88" y="296.8328" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
-<rect x="242.88" y="296.8328" width="15.839999999999998" height="5.346" rx="1" fill="#7D3C5A"/>
+<rect x="242.88" y="286.8668" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
+<rect x="242.88" y="286.8668" width="15.839999999999998" height="2.64" rx="1.32" fill="#7D3C5A"/>
 <text x="373.6" y="291.4" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">11%</text>
 <text x="195.4" y="312.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 周</text>
-<rect x="242.88" y="318.21680000000003" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
-<rect x="242.88" y="318.21680000000003" width="55.43999999999999" height="5.346" rx="1" fill="#7D3C5A"/>
+<rect x="242.88" y="308.2508" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
+<rect x="242.88" y="308.2508" width="55.43999999999999" height="2.64" rx="1.32" fill="#7D3C5A"/>
 <text x="373.6" y="312.7" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">44%</text>
 <text x="195.4" y="334.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">Go 月</text>
-<rect x="242.88" y="339.60080000000005" width="126.71999999999998" height="5.346" rx="1" fill="#D9DAE0"/>
-<rect x="242.88" y="339.60080000000005" width="55.43999999999999" height="5.346" rx="1" fill="#7D3C5A"/>
+<rect x="242.88" y="329.63480000000004" width="126.71999999999998" height="2.64" rx="0.5808" fill="#D9DAE0"/>
+<rect x="242.88" y="329.63480000000004" width="55.43999999999999" height="2.64" rx="1.32" fill="#7D3C5A"/>
 <text x="373.6" y="334.1" fill="#54545C" font-size="13.2" font-weight="400" text-anchor="start">45%</text>
 </svg>

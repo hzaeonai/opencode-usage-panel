@@ -134,18 +134,17 @@ def frame(s, x, y, w, h, theme):
 
 
 def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
-    """Draw quarter-height blocks sitting on the bottom of each line cell."""
+    """Draw slim progress lines: rows = (label, percent, filled cells, suffix)."""
     cw = size * 0.6
     label_w = label_cells * cw
     bar_w = bar_cells * cw
-    thickness = lh * 0.25
+    thickness = max(2.4, size * 0.2)
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        bottom = y + (lh - size * 0.8)
-        top = bottom - thickness
-        s.rect(x + label_w, top, bar_w, thickness, theme["border"], 1)
+        cy = y - size * 0.34
+        s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness * 0.22)
         if cells > 0:
-            s.rect(x + label_w, top, bar_w * cells / bar_cells, thickness, theme["ramp"][0], 1)
+            s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
         text = suffix if suffix else f"{pct}%"
         s.text(x + label_w + bar_w + 4, y, text, theme["muted"], size)
         y += lh
@@ -230,7 +229,7 @@ def panel(theme, path):
     inner_w = 520
     canvas_w = 700
     lh = size * 1.58
-    wall = lh * 0.25
+    wall = max(2.4, size * 0.2)
 
     def body(s, x0, y0):
         x = x0 + pad
@@ -252,13 +251,13 @@ def panel(theme, path):
                       ("  56.4%", theme["green"], 600),
                       (" · ", theme["faint"], 400), ("健康", theme["green"], 600)], size)
         row = y + lh * 0.95
-        gy = row + (lh - size * 0.8) - wall
+        gy = row - size * 0.34
         used = 0.564
         trigger = 0.85
-        s.rect(x, gy, w, wall, theme["border"], 1)
-        s.rect(x, gy, w * used, wall, theme["ramp"][0], 1)
-        s.line(x + w * trigger, gy - 4, x + w * trigger, gy + wall + 3, theme["ink"], 1.7)
-        y = row + lh * 1.06
+        s.rect(x, gy, w, wall, theme["border"], wall / 2)
+        s.rect(x, gy, w * used, wall, theme["ramp"][0], wall / 2)
+        s.line(x + w * trigger, gy - 5, x + w * trigger, gy + wall + 5, theme["ink"], 1.7)
+        y = row + lh * 0.95
         s.text(x, y, f"自动压缩线 850k · 剩余 {REMAIN}（{REMAIN_PCT}）", theme["muted"], size)
         y += lh * 1.25
 
