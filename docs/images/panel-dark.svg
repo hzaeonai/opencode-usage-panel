@@ -28,8 +28,8 @@
 <text x="108.0" y="385.4" fill="#E4E6EE" font-size="13.2" font-weight="600" text-anchor="start">窗口构成 · 1m tokens</text>
 <text x="108.0" y="406.3" fill="#767D90" font-size="12.144" font-weight="400" text-anchor="start">面积 = token 数，灰色为未使用空间</text>
 <rect x="380.976" y="430.2547199999999" width="207.024" height="120.96479999999998" rx="4" fill="#242733"/>
-<pattern id="dots4302102656" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#4C5162"/><circle cx="11" cy="11" r="1.15" fill="#4C5162"/></pattern>
-<rect x="387.976" y="437.2547199999999" width="193.024" height="106.96479999999998" rx="0" fill="url(#dots4302102656)"/>
+<pattern id="dots4385710976" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.15" fill="#4C5162"/><circle cx="11" cy="11" r="1.15" fill="#4C5162"/></pattern>
+<rect x="387.976" y="437.2547199999999" width="193.024" height="106.96479999999998" rx="0" fill="url(#dots4385710976)"/>
 <text x="391.0" y="450.1" fill="#A7AEC0" font-size="13.2" font-weight="400" text-anchor="start">剩余空间</text>
 <text x="391.0" y="467.8" fill="#767D90" font-size="11.879999999999999" font-weight="400" text-anchor="start">436.4k · 43.6%</text>
 <rect x="108.0" y="430.2547199999999" width="117.47432" height="116.96479999999998" rx="4" fill="#463f33"/>
@@ -67,16 +67,16 @@
 <text x="108.0" y="753.5" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">压缩 2 次 · 当前已压缩</text>
 <text x="108.0" y="775.8" fill="#E4E6EE" font-size="12.54" font-weight="600" text-anchor="start">OpenCode Go 官方额度 · Personal</text>
 <text x="108.0" y="795.7" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">5 小时</text>
-<rect x="160.668" y="790.3850400000002" width="120.38399999999999" height="7.92528" rx="1.7435616" fill="#323645"/>
-<rect x="160.668" y="790.3850400000002" width="15.047999999999998" height="7.92528" rx="3.96264" fill="#F1C97A"/>
+<rect x="160.668" y="794.6486400000002" width="120.38399999999999" height="4.358904" rx="0.95895888" fill="#323645"/>
+<rect x="160.668" y="794.6486400000002" width="15.047999999999998" height="4.358904" rx="2.179452" fill="#F1C97A"/>
 <text x="285.1" y="795.7" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">已用 11% · 剩 89% · 今天 11:47 重置</text>
 <text x="108.0" y="815.5" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">本周</text>
-<rect x="160.668" y="810.1982400000003" width="120.38399999999999" height="7.92528" rx="1.7435616" fill="#323645"/>
-<rect x="160.668" y="810.1982400000003" width="52.66799999999999" height="7.92528" rx="3.96264" fill="#F1C97A"/>
+<rect x="160.668" y="814.4618400000003" width="120.38399999999999" height="4.358904" rx="0.95895888" fill="#323645"/>
+<rect x="160.668" y="814.4618400000003" width="52.66799999999999" height="4.358904" rx="2.179452" fill="#F1C97A"/>
 <text x="285.1" y="815.5" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">已用 44% · 剩 56% · 12月28日 08:00 重置</text>
 <text x="108.0" y="835.3" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">本月</text>
-<rect x="160.668" y="830.0114400000003" width="120.38399999999999" height="7.92528" rx="1.7435616" fill="#323645"/>
-<rect x="160.668" y="830.0114400000003" width="52.66799999999999" height="7.92528" rx="3.96264" fill="#F1C97A"/>
+<rect x="160.668" y="834.2750400000003" width="120.38399999999999" height="4.358904" rx="0.95895888" fill="#323645"/>
+<rect x="160.668" y="834.2750400000003" width="52.66799999999999" height="4.358904" rx="2.179452" fill="#F1C97A"/>
 <text x="285.1" y="835.3" fill="#A7AEC0" font-size="12.54" font-weight="400" text-anchor="start">已用 45% · 剩 55% · 2027年1月16日 15:35 重置</text>
 <text x="108.0" y="861.3" fill="#767D90" font-size="11.616" font-weight="400" text-anchor="start">说明 · 缓存命中 = 缓存读 / 全部输入 · 构成按估算占比折算</text>
 <text x="108.0" y="880.1" fill="#767D90" font-size="11.616" font-weight="400" text-anchor="start">说明 · 速率 = (输出+推理) / 生成耗时（不含工具时间）</text>

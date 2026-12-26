@@ -138,10 +138,10 @@ def quota_rows(s, x, y, rows, theme, size, lh, label_cells=6, bar_cells=16):
     cw = size * 0.6
     label_w = label_cells * cw
     bar_w = bar_cells * cw
-    thickness = lh * 0.4
+    thickness = lh * 0.22
     for label, pct, cells, suffix in rows:
         s.text(x, y, label, theme["muted"], size)
-        cy = y - size * 0.42
+        cy = y - size * 0.08
         s.rect(x + label_w, cy, bar_w, thickness, theme["border"], thickness * 0.22)
         if cells > 0:
             s.rect(x + label_w, cy, bar_w * cells / bar_cells, thickness, theme["ramp"][0], thickness / 2)
@@ -182,7 +182,7 @@ def sidebar(theme, path):
 
         s.text(x, y, f"构成 · 已用 {USED}", theme["ink"], size, 600)
         y += lh * 0.35
-        bar_h = lh * 0.4
+        bar_h = lh * 0.22
         total = sum(item[3] for item in ITEMS)
         bx = x
         for i, item in enumerate(ITEMS):
@@ -205,8 +205,8 @@ def sidebar(theme, path):
             y += lh * 0.95
 
         y += lh * 0.55
-        y = quota_rows(s, x, y, [("Go 5h", 11, 1, ""), ("Go 周", 44, 5, ""), ("Go 月", 45, 5, "")],
-                       theme, size, lh, bar_cells=12)
+        y = quota_rows(s, x, y, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
+                       theme, size, lh)
         return y
 
     probe = SVG(canvas_w, 10)
@@ -409,7 +409,7 @@ def hero(theme, path):
     total = sum(item[3] for item in ITEMS)
     for i, item in enumerate(ITEMS):
         seg = 320 * item[3] / total
-        s.rect(bx, by, seg, 10, theme["ramp"][i], 2.5)
+        s.rect(bx, by, seg, 6, theme["ramp"][i], 2)
         bx += seg
     ly = by + 32
     cells = [("Shell", "44%"), ("推理", "30%"), ("其他", "15%"), ("Code", "11%")]
@@ -422,8 +422,8 @@ def hero(theme, path):
             s.text(cx + 15, cy, cells[idx][0], theme["ink"], 13)
             s.text(cx + 84, cy, cells[idx][1], theme["muted"], 13, 400, "end")
     ly += 54
-    ly = quota_rows(s, sx, ly, [("Go 5h", 11, 1, ""), ("Go 周", 44, 5, ""), ("Go 月", 45, 5, "")],
-                    theme, 13, 20, bar_cells=12)
+    ly = quota_rows(s, sx, ly, [("Go 5h", 11, 2, ""), ("Go 周", 44, 7, ""), ("Go 月", 45, 7, "")],
+                    theme, 13, 20)
 
     fy = h - pad - 30
     s.line(pad, fy - 20, w - pad, fy - 20, theme["border"])

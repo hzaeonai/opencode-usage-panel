@@ -1127,7 +1127,7 @@ export default {
                   {tiles.map((tile, index) =>
                     widths[index] > 0 ? (
                       <text fg={tile.color} wrapMode="none">
-                        {"▄".repeat(widths[index])}
+                        {"▂".repeat(widths[index])}
                       </text>
                     ) : null,
                   )}
@@ -1164,14 +1164,14 @@ export default {
                   ["Go 月 ", data.go.go.monthly],
                 ] as Array<[string, GoMeter | undefined]>).map(([label, meter]) => {
                   const used = meterUsed(meter)
-                  const cells = quotaCells(used, 12)
+                  const cells = quotaCells(used, 16)
                   const fill = meter?.limited ? hue("red") : palette(0)
                   return (
                     <box flexDirection="row">
                       <text fg={muted} wrapMode="none">{label}</text>
-                      <text fg={fill} wrapMode="none">{"▄".repeat(cells)}</text>
-                      <text fg={border} wrapMode="none">{"▄".repeat(12 - cells)}</text>
-                      <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 4)}</text>
+                      <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text>
+                      <text fg={border} wrapMode="none">{"▂".repeat(16 - cells)}</text>
+                      <text fg={muted} wrapMode="none">{padLeft(used === undefined ? "—" : `${used}%`, 5)}</text>
                     </box>
                   )
                 })}
@@ -1314,8 +1314,8 @@ export default {
                     return (
                       <box flexDirection="row">
                         <text fg={muted} wrapMode="none">{padRight(label, 7)}</text>
-                        <text fg={fill} wrapMode="none">{"▄".repeat(cells)}</text>
-                        <text fg={border} wrapMode="none">{"▄".repeat(barCells - cells)}</text>
+                        <text fg={fill} wrapMode="none">{"▂".repeat(cells)}</text>
+                        <text fg={border} wrapMode="none">{"▂".repeat(barCells - cells)}</text>
                         <text fg={muted} wrapMode="none">{clip(`  ${state}${reset}`, Math.max(0, width - 25))}</text>
                       </box>
                     )
