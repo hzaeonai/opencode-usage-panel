@@ -1,5 +1,14 @@
 import { createSignal, onCleanup } from "solid-js"
-import { usePlugin } from "@opencode/plugin/tui"
+import * as tuiRuntime from "@opencode/plugin/tui"
+import {
+  detectUsageHost,
+  errorText,
+  registerSafely,
+  resolveContextUsage,
+  resolveMessageList,
+  resolveUsageLimits,
+  toDisposer,
+} from "./compat.ts"
 
 /**
  * OpenCode TUI usage panel.
@@ -581,7 +590,35 @@ const buildSnapshot = (
 export default {
   id: "usage-panel",
   setup(context: any) {
+    // Probe before touching host state: a missing slot API disables the whole panel quietly,
+    // while every other host surface below degrades independently.
+    const capabilities = detectUsageHost(context)
+    if (!capabilities.uiSlot) {
+      try {
+        console.error("[opencode-usage-panel] host ui.slot is unavailable; usage panel disabled until updated")
+      } catch {}
+      return
+    }
+    const warned = new Set<string>()
+    const warnOnce = (label: string, error?: unknown) => {
+      if (warned.has(label)) return
+      warned.add(label)
+      try {
+        console.error(
+          `[opencode-usage-panel] ${label} unavailable: ${error === undefined ? "not provided by this OpenCode version" : errorText(error)}`,
+        )
+      } catch {}
+    }
+    // Resolve the moving client/experimental APIs once. Calls stay bound to their owner.
+    const contextUsageApi = resolveContextUsage(context)
+    const usageLimitsApi = resolveUsageLimits(context)
+    const messageListApi = resolveMessageList(context)
+    if (!contextUsageApi) warnOnce("session context usage API")
+    if (!messageListApi) warnOnce("message list API")
+
     const [snapshot, setSnapshot] = createSignal<Snapshot | undefined>()
+    const [notice, setNotice] = createSignal("")
+    if (!contextUsageApi) setNotice("当前 OpenCode 版本未提供会话上下文用量接口，用量面板已暂停。")
     let lastKey = ""
     let inFlight = false
     let disposed = false
@@ -634,7 +671,10 @@ export default {
     const refreshTheme = () => {
       let live = setupTheme
       try {
-        live = (usePlugin() as any)?.theme ?? setupTheme
+        // Namespace access keeps the panel loadable if the optional live-theme hook is renamed;
+        // without it every render simply uses the setup snapshot theme.
+        const readPlugin = (tuiRuntime as any).usePlugin
+        if (typeof readPlugin === "function") live = (readPlugin() as any)?.theme ?? setupTheme
       } catch {
         live = setupTheme
       }
@@ -663,6 +703,23 @@ export default {
 
     const currentLocation = () => context.location ?? context.data?.location?.default?.()
 
+    const readSession = (sessionID: string) => {
+      try {
+        return context.data?.session?.get?.(sessionID)
+      } catch {
+        return undefined
+      }
+    }
+
+    const readRecentMessages = (sessionID: string): any[] => {
+      try {
+        const list = context.data?.session?.message?.list?.(sessionID)
+        return Array.isArray(list) ? list : []
+      } catch {
+        return []
+      }
+    }
+
     const loadModels = async (location: any): Promise<any[]> => {
       try {
         const read = () => {
@@ -685,9 +742,9 @@ export default {
     // OpenCode Go allowance (5-hour rolling, weekly, monthly) for the signed-in Console workspace.
     const loadGoLimits = async (location: any): Promise<GoLimits | undefined> => {
       try {
-        const api = context.client?.experimental?.usage?.limits
-        if (typeof api !== "function" || !location) return undefined
-        const result = await api({ location })
+        // Current hosts expose experimental.usage.limits; older 2.x builds the deprecated usage.limits alias.
+        if (!usageLimitsApi || !location) return undefined
+        const result = await usageLimitsApi.call({ location })
         const value = result?.data ?? result
         return value && typeof value === "object" ? (value as GoLimits) : undefined
       } catch {
@@ -705,12 +762,14 @@ export default {
       type: "user" | "assistant",
       visit: (message: any) => void,
     ) => {
+      // Without message.list the totals fall back to the in-memory visible window below.
+      if (!messageListApi) return
       let cursor: string | undefined
       for (let page = 0; page < 40; page += 1) {
         const request: any = { sessionID, type, limit: 200 }
         if (cursor) request.cursor = cursor
         else request.order = "desc"
-        const result = await context.client.message.list(request)
+        const result = await messageListApi.call(request)
         const rows = result?.data ?? result
         if (!Array.isArray(rows) || rows.length === 0) break
         for (const row of rows) visit(row)
@@ -834,18 +893,23 @@ export default {
     }
 
     const refresh = async (sessionID: string, key: string) => {
+      if (!contextUsageApi) {
+        if (snapshot()) setSnapshot(undefined)
+        lastKey = key
+        return
+      }
       if (inFlight) return
       inFlight = true
       lastRefreshAt = Date.now()
       try {
         const location = currentLocation()
         const [response, models] = await Promise.all([
-          context.client?.experimental?.session?.contextUsage?.({ sessionID }),
+          contextUsageApi.call({ sessionID }),
           loadModels(location),
         ])
         const payload: UsagePayload | undefined = response?.data ?? response
         if (!payload?.window || disposed) return
-        const session = context.data?.session?.get?.(sessionID)
+        const session = readSession(sessionID)
         const tokens = session?.tokens ?? {}
         const totals = {
           input: tokens.input ?? 0,
@@ -854,13 +918,13 @@ export default {
           cacheRead: tokens.cache?.read ?? 0,
           cacheWrite: tokens.cache?.write ?? 0,
         }
-        let recent = context.data?.session?.message?.list?.(sessionID) ?? []
+        let recent = readRecentMessages(sessionID)
         if (recent.length === 0) {
           // The plugin data layer starts unhydrated; load the visible message window once.
           try {
             await context.data?.session?.message?.sync?.(sessionID)
           } catch {}
-          recent = context.data?.session?.message?.list?.(sessionID) ?? []
+          recent = readRecentMessages(sessionID)
         }
         const providerID = payload.window.model?.providerID ?? session?.model?.providerID
         const [limits, stats] = await Promise.all([
@@ -886,7 +950,7 @@ export default {
       }
       const current = snapshot()
       if (current && current.sessionID !== sessionID) setSnapshot(undefined)
-      const session = context.data?.session?.get?.(sessionID)
+      const session = readSession(sessionID)
       const key = `${sessionID}|${session?.model?.providerID ?? ""}|${session?.model?.id ?? ""}|${session?.tokens?.input ?? 0}|${session?.tokens?.output ?? 0}|${session?.tokens?.cache?.read ?? 0}|${session?.time?.idle ?? 0}|${session?.time?.updated ?? 0}`
       if (key === lastKey || inFlight || Date.now() - lastRefreshAt < 750) return
       void refresh(sessionID, key)
@@ -1059,7 +1123,7 @@ export default {
     }
 
     // ---- footer: rounds/steps · speed · output · cache hit · cost · context ----
-    const footer = context.ui.slot({
+    const footer = registerSafely("footer slot (prompt.footer.status)", () => context.ui.slot({
       append: "prompt.footer.status",
       render: () => {
         refreshTheme()
@@ -1079,11 +1143,11 @@ export default {
           </text>
         )
       },
-    })
+    }), warnOnce)
 
     // ---- sidebar: line chart + composition strip + key numbers (34 cells wide) ----
     const SIDEBAR_WIDTH = 34
-    const sidebar = context.ui.slot({
+    const sidebar = registerSafely("sidebar slot (sidebar.content)", () => context.ui.slot({
       prepend: "sidebar.content",
       render: ({ sessionID }: { sessionID?: string }) => {
         refreshTheme()
@@ -1175,16 +1239,26 @@ export default {
           </box>
         )
       },
-    })
+    }), warnOnce)
 
     // ---- detail panel: right side panel opened with /ctx ----
-    const panelSlot = context.ui.slot({
+    const panelSlot = registerSafely("session panel slot (session.panel)", () => context.ui.slot({
       append: "session.panel",
       render: (panel: any) => {
         refreshTheme()
-        const data = snapshot()
-        if (panel?.name !== "usage.detail" || !data) return null
+        if (panel?.name !== "usage.detail") return null
         const width = Math.max(46, Math.min(94, (panel?.width ?? 60) - 4))
+        const data = snapshot()
+        if (!data) {
+          const message = notice()
+          if (!message) return null
+          return (
+            <box flexDirection="column" flexShrink={0}>
+              <text fg={muted} wrapMode="none">{clip(message, width)}</text>
+              <text fg={faint} wrapMode="none">{clip("上下文、缓存与费用统计会在 OpenCode 恢复接口后自动出现。", width)}</text>
+            </box>
+          )
+        }
         const status = health(data)
         const remaining = Math.max(0, data.limit - data.used)
         const barWidth = width - 8
@@ -1369,54 +1443,70 @@ export default {
           </box>
         )
       },
-    })
+    }), warnOnce)
 
-    const keymap = context.keymap.layer(() => ({
-      mode: "global",
-      commands: [
-        {
-          id: "usage.panel",
-          title: "用量详情",
-          group: "Usage",
-          palette: true,
-          slash: { name: "ctx", aliases: ["tokens"] },
-          run: () => {
-            const active = context.ui.panel.current()
-            if (active?.name === "usage.detail") return context.ui.panel.close()
-            return context.ui.panel.open("usage.detail")
-          },
-        },
-        {
-          id: "usage.detail.close",
-          title: "关闭用量详情",
-          group: "Usage",
-          bind: "escape",
-          enabled: () => context.ui.panel.current()?.name === "usage.detail",
-          run: () => context.ui.panel.close(),
-        },
-      ],
-    }))
+    // /ctx needs both the panel service and the keymap service. Either one missing only
+    // removes the command; the footer and sidebar slots keep working.
+    let keymap: unknown
+    if (capabilities.panel) {
+      keymap = registerSafely(
+        "keymap layer (/ctx command)",
+        () =>
+          context.keymap.layer(() => ({
+            mode: "global",
+            commands: [
+              {
+                id: "usage.panel",
+                title: "用量详情",
+                group: "Usage",
+                palette: true,
+                slash: { name: "ctx", aliases: ["tokens"] },
+                run: () => {
+                  const active = context.ui.panel.current()
+                  if (active?.name === "usage.detail") return context.ui.panel.close()
+                  return context.ui.panel.open("usage.detail")
+                },
+              },
+              {
+                id: "usage.detail.close",
+                title: "关闭用量详情",
+                group: "Usage",
+                bind: "escape",
+                enabled: () => context.ui.panel.current()?.name === "usage.detail",
+                run: () => context.ui.panel.close(),
+              },
+            ],
+          })),
+        warnOnce,
+      )
+    } else {
+      warnOnce("ui.panel API (/ctx command)")
+    }
 
-    const unlisten = context.data.listen((input: any) => {
-      const type = input?.details?.type
-      if (
-        type === "message.updated" ||
-        type === "message.part.updated" ||
-        type === "session.updated" ||
-        type === "session.execution.succeeded" ||
-        type === "session.idle"
-      ) {
-        scheduleTick()
-      }
-    })
+    // Event-driven refreshes are an optimization; the timer still polls without data.listen.
+    const unlisten = registerSafely(
+      "event listener (data.listen)",
+      () =>
+        context.data.listen((input: any) => {
+          const type = input?.details?.type
+          if (
+            type === "message.updated" ||
+            type === "message.part.updated" ||
+            type === "session.updated" ||
+            type === "session.execution.succeeded" ||
+            type === "session.idle"
+          ) {
+            scheduleTick()
+          }
+        }),
+      warnOnce,
+    )
 
     onCleanup(() => {
       disposed = true
       clearInterval(timer)
       if (scheduledTick) clearTimeout(scheduledTick)
-      for (const handle of [footer, sidebar, panelSlot, keymap, unlisten]) {
-        if (typeof handle === "function") handle()
-      }
+      for (const handle of [footer, sidebar, panelSlot, keymap, unlisten]) toDisposer(handle)()
     })
   },
 }

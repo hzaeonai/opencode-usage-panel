@@ -168,6 +168,8 @@
 - 侧栏固定约 34 列并只展示核心指标：单行占比条用 `▂` 下四分之一块（比额度细线更醒目，上下仍留 3/4 行空隙）和短图例（Shell / 推理 / 其他 / Code）加百分比，完整分桶名称、token 数和剩余 token 看 `/ctx`；额度进度条保持 16 格 `━` 细线、垂直居中，不会出现长短或粗细不一
 - 窄终端会自动隐藏侧栏，此时只保留底栏
 - 依赖 OpenCode 2.6 的 context usage / usage limits 实验性接口与消息分页接口，仅在 2.6.7 实测验证；2.5.1 已升级，不再作为支持版本
+- OpenCode 某个次版本若移除/改名这些接口，不再表现为整个 TUI 插件加载失败：`compat.ts` 在运行时解析当前实验路径、旧版回退路径及可能的稳定路径；缺少 `/ctx` 依赖的 `ui.panel`/`keymap.layer` 只隐藏命令和事件监听，底栏与侧栏仍由 1.2s 轮询独立工作；消息分页缺失时轮次/步数退回内存窗口估算；context usage 接口完全缺失时底栏/侧栏隐藏，`/ctx` 显示“用量面板已暂停”的说明。只有连 `ui.slot` 都不存在时才整体停用本插件并写一条日志
+- 清理句柄同时兼容函数、`{ dispose }`、`{ unsubscribe }`、`{ close }` 形状，升级后的 TUI 宿主不必因清理返回值变化而报错
 - 关掉内置 `prompt.footer` 后，OpenCode 自带的 `↓ 1 shell` 指示不再显示
 - 非 Go 且模型没有配置 `cost` 时不显示费用；此时底栏、侧栏、`/ctx` 都没有费用项
 - OpenCode Go 不显示费用（不按单价折算），只展示官方额度进度；订阅月费本身不在面板里
@@ -176,6 +178,15 @@
 - 首次在某个会话打开面板/状态行时，会用分页请求读取一次该会话的已完成消息（仅用于统计），超长会话首刷会多花一次短暂时间；同一 TUI 进程内再次切回不会重复读取
 - 终端较矮时（约 40 行及以下）`/ctx` 面板底部会被宿主裁剪，完整面板建议 50 行以上终端高度
 - OpenCode 内置的 `debug.turn_tokens: "verbose"` 在浅色主题下会把 `tool-call` 行渲染成终端默认前景色（上游 bug，几乎看不清）；建议设为 `true`，展开的每步表格仍保留，并改用主题的 muted 颜色
+
+<a name="compatibility"></a>
+
+## 升级兼容策略与自检
+
+- **已验证宿主**：OpenCode 2.6.7；`peerDependencies` 未声明（以 `cli.json` 本地路径方式加载），README 徽章写 2.6+ 指实测系列。本插件会在每个宿主次版本上动态探测，不把 2.6.7 的接口形状写死为唯一路径。
+- **已知迁移点**：上游生成客户端已把 `client.usage.limits` 标为废弃并指向 `client.experimental.usage.limits`，本插件优先用后者、保留前者回退；`client.message.list` 仍为主路径，同时探测 `client.session.message.list` 这一可能的稳定落点。`client.experimental.session.contextUsage` 保持主路径并探测 `client.session.contextUsage`。
+- **本地自检**：`npm test`（等价 `npm run check`）先用 TypeScript 转译真实 `tui.tsx`，再用轻量宿主桩验证当前宿主渲染、废弃 alias 回退、缺失 slot/keymap/listener/message/context-usage 时的降级、轮询刷新与清理句柄；`compat.ts` 另有纯函数单测。这是加载与降级回归测试，**不等同真实终端冒烟**：升级后仍应在真实 TUI 打开一次侧栏、底栏和 `/ctx`，并检查日志无 `[opencode-usage-panel]` 告警。
+- **打包**：`compat.ts` 已加入 `package.json#files`，以目录或包方式分发时不会漏文件。
 
 ## 许可证
 
